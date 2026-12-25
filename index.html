@@ -468,6 +468,44 @@
       </div>
     </div>
   </div>
+    // ======================== KẾT NỐI GOOGLE APPS SCRIPT ========================
+    const API_URL = 'DAN_LINK_EXEC_CUA_BAN_VAO_DAY';
+
+    if (typeof google === 'undefined' || !google.script || !google.script.run) {
+      function createGasProxy(onSuccess, onFailure) {
+        return new Proxy({}, {
+          get: function(_, prop) {
+            if (prop === 'withSuccessHandler') {
+              return function(fn) { return createGasProxy(fn, onFailure); };
+            }
+            if (prop === 'withFailureHandler') {
+              return function(fn) { return createGasProxy(onSuccess, fn); };
+            }
+            return function() {
+              const args = Array.prototype.slice.call(arguments);
+              fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: prop, args: args })
+              })
+                .then(function(res) { return res.json(); })
+                .then(function(json) {
+                  if (json && json.ok) {
+                    if (onSuccess) onSuccess(json.data);
+                  } else {
+                    const err = new Error((json && json.error) || 'Lỗi từ máy chủ Google.');
+                    if (onFailure) onFailure(err);
+                  }
+                })
+                .catch(function(err) {
+                  if (onFailure) onFailure(err);
+                });
+            };
+          }
+        });
+      }
+      window.google = { script: { run: createGasProxy(null, null) } };
+    }
 
   <!-- MODAL XEM PDF -->
   <div class="modal-backdrop" id="pdfModal" onclick="if(event.target===this) closePdfModal()">
