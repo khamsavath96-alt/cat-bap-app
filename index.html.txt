@@ -1,0 +1,1747 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Quản lý Lịch Cắt Bắp & Chích Bắp</title>
+  <style>
+    :root {
+      --sidebar-bg: #0f172a;
+      --sidebar-hover: #1e293b;
+      --sidebar-text: #cbd5e1;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --cb: #059669;
+      --cb-dark: #047857;
+      --ch: #2563eb;
+      --ch-dark: #1d4ed8;
+      --danger: #dc2626;
+      --warn: #d97706;
+    }
+    * { box-sizing: border-box; font-family: "Inter", "Segoe UI", Arial, "Noto Sans Lao", sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+
+    /* LOGO */
+    .logo-bap { width: 32px; height: 18px; vertical-align: middle; display: inline-block; flex-shrink: 0; }
+    .login-screen .logo-bap { width: 44px; height: 24px; }
+
+    /* LOGIN SCREEN */
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #064e3b 100%); }
+    .login-screen { width: 100%; max-width: 400px; background: var(--card); padding: 28px; border-radius: 14px; box-shadow: 0 20px 40px rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.1); }
+    .login-lang-wrap { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+    .login-brand { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 18px; }
+    .login-screen h2 { margin: 0; font-size: 20px; color: var(--text); font-weight: 700; }
+    .login-hint { font-size: 12px; color: var(--muted); background: #f8fafc; padding: 10px 12px; border-radius: 8px; margin-top: 14px; border: 1px dashed #cbd5e1; line-height: 1.5; }
+
+    /* LANGUAGE SWITCH */
+    .lang-switch { display: inline-flex; gap: 2px; background: #e2e8f0; padding: 3px; border-radius: 8px; }
+    .lang-btn { border: none; background: transparent; padding: 5px 9px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; color: #334155; transition: 0.15s; }
+    .lang-btn.active { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+
+    /* ENTERPRISE LAYOUT */
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar { width: 245px; background: var(--sidebar-bg); color: #fff; display: flex; flex-direction: column; flex-shrink: 0; position: sticky; top: 0; height: 100vh; }
+    .sidebar-brand { padding: 18px 16px; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 10px; }
+    .sidebar-brand-title { font-size: 14px; font-weight: 700; line-height: 1.3; color: #f8fafc; }
+    .sidebar-section { padding: 14px 12px 6px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: #64748b; font-weight: 700; }
+    .nav-btn { width: calc(100% - 16px); margin: 2px 8px; padding: 10px 12px; border: none; border-radius: 8px; background: transparent; color: var(--sidebar-text); font-size: 13.5px; font-weight: 600; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 9px; transition: 0.15s; }
+    .nav-btn:hover { background: var(--sidebar-hover); color: #fff; }
+    .nav-btn.active-cb { background: var(--cb); color: #fff; }
+    .nav-btn.active-ch { background: var(--ch); color: #fff; }
+    .sidebar-footer { margin-top: auto; padding: 14px 12px; border-top: 1px solid rgba(255,255,255,0.08); }
+    .sidebar-user { font-size: 13px; color: #e2e8f0; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .role-tag { background: var(--cb); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 99px; font-weight: 700; letter-spacing: 0.3px; }
+    .role-tag.staff { background: var(--ch); }
+
+    /* MAIN CONTENT */
+    .main-area { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar { background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; position: sticky; top: 0; z-index: 20; }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .app-title { margin: 0; font-size: 17px; font-weight: 700; color: var(--text); }
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .content-body { padding: 16px 20px 28px; max-width: 1460px; width: 100%; margin: 0 auto; }
+
+    /* TABS & CARDS */
+    .sub-tabs { display: flex; gap: 6px; margin-bottom: 14px; background: #e2e8f0; padding: 4px; border-radius: 10px; width: fit-content; max-width: 100%; overflow-x: auto; }
+    .tab-btn { padding: 8px 15px; border: none; background: transparent; color: #475569; font-weight: 600; border-radius: 7px; cursor: pointer; font-size: 13px; white-space: nowrap; transition: 0.15s; }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { background: #fff; color: var(--cb-dark); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .tab-btn.active-blue { background: #fff; color: var(--ch-dark); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; box-shadow: 0 1px 3px rgba(15,23,42,0.04); margin-bottom: 14px; }
+    .edit-banner { display: none; background: #fef3c7; border: 1px solid #fcd34d; color: #92400e; padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 13px; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* FORMS & BUTTONS */
+    .header-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 150px; }
+    .form-group label { font-size: 12px; font-weight: 600; color: #475569; }
+    .form-group input, .form-group select { padding: 8px 11px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 13.5px; width: 100%; background: #fff; color: var(--text); outline: none; transition: 0.15s; }
+    .form-group input:focus, .form-group select:focus { border-color: var(--cb); box-shadow: 0 0 0 3px rgba(5,150,105,0.12); }
+    #module-ch .form-group input:focus, #module-ch .form-group select:focus { border-color: var(--ch); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn { padding: 8px 14px; border: none; border-radius: 7px; font-weight: 600; cursor: pointer; font-size: 13px; transition: 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn-save { background: var(--cb); color: #fff; }
+    .btn-save:hover { background: var(--cb-dark); }
+    .btn-save-blue { background: var(--ch); color: #fff; }
+    .btn-save-blue:hover { background: var(--ch-dark); }
+    .btn-excel { background: #15803d; color: #fff; }
+    .btn-excel:hover { background: #166534; }
+    .btn-reset { background: #64748b; color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-edit { background: var(--warn); color: #fff; padding: 5px 8px; font-size: 12px; }
+    .btn-view { background: var(--ch); color: #fff; padding: 5px 8px; font-size: 12px; }
+    .btn-pdf { background: #e11d48; color: #fff; padding: 5px 8px; font-size: 12px; }
+    .btn-sm { padding: 5px 9px; font-size: 12px; }
+    .btn-logout { width: 100%; background: rgba(255,255,255,0.1); color: #f8fafc; border: 1px solid rgba(255,255,255,0.14); padding: 8px; border-radius: 7px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .btn-logout:hover { background: rgba(220,38,38,0.85); border-color: transparent; }
+    .btn-group { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; }
+
+    /* INPUT GRID */
+    .mobile-block-tabs { display: none; gap: 6px; margin-bottom: 10px; overflow-x: auto; }
+    .block-tab { flex: 1; min-width: 72px; padding: 8px 6px; border: 1px solid var(--cb); background: #fff; color: var(--cb); font-weight: 700; border-radius: 7px; font-size: 12px; cursor: pointer; text-align: center; }
+    .block-tab.active { background: var(--cb); color: #fff; }
+    #module-ch .block-tab { border-color: var(--ch); color: var(--ch); }
+    #module-ch .block-tab.active { background: var(--ch); color: #fff; }
+
+    .grid-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table.input-grid { border-collapse: collapse; width: 100%; font-size: 12px; text-align: center; }
+    table.input-grid th, table.input-grid td { border: 1px solid #cbd5e1; padding: 2px; }
+    table.input-grid thead th { background: #f1f5f9; color: #334155; font-weight: 700; padding: 7px 3px; position: sticky; top: 0; }
+    table.input-grid th.col-hang, table.input-grid td.col-hang { color: #1d4ed8; font-weight: 700; width: 42px; background: #f8fafc; }
+    table.input-grid td.col-buong { background: #ecfdf5; color: #065f46; font-weight: 700; width: 48px; }
+    table.input-grid td.col-val { width: 42px; background: #fff; padding: 3px 2px; }
+    table.input-grid input.cell-input { width: 42px; border: none; text-align: center; font-size: 13px; padding: 5px 1px; outline: none; background: transparent; color: var(--text); }
+    table.input-grid input.cell-input.ch-input { width: 72px; font-size: 14px; }
+    table.input-grid input.cell-input:focus { background: #fef9c3; }
+    table.input-grid tr.block-total td { background: #f1f5f9; font-weight: 700; color: #dc2626; padding: 6px 2px; border-top: 2px solid #94a3b8; }
+    table.input-grid tr.block-total td.label-tong { color: #1d4ed8; }
+    .block-sep { border-right: 2px solid #475569 !important; }
+
+    /* SUMMARY */
+    .summary-box { margin-top: 12px; overflow-x: auto; }
+    table.summary-table { border-collapse: collapse; font-size: 13.5px; text-align: center; min-width: 280px; border-radius: 8px; overflow: hidden; }
+    table.summary-table th, table.summary-table td { border: 1px solid #cbd5e1; padding: 8px 14px; font-weight: 700; }
+    table.summary-table th { background: #0f172a; color: #fff; font-size: 12px; }
+    table.summary-table td.grand-val { font-size: 17px; color: var(--cb-dark); background: #f8fafc; }
+    #module-ch table.summary-table td.grand-val { color: var(--ch-dark); }
+
+    /* HISTORY TOOLBAR & TABLE */
+    .history-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap; }
+    .history-toolbar input[type="text"] { padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 7px; width: 260px; max-width: 100%; font-size: 13px; }
+    .history-toolbar input[type="date"] { width: 130px; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 12.5px; }
+    table.history-table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: center; min-width: 720px; }
+    table.history-table th, table.history-table td { border-bottom: 1px solid var(--border); padding: 9px 6px; }
+    table.history-table th { background: #f8fafc; color: #334155; font-weight: 700; font-size: 12px; text-transform: uppercase; border-top: 1px solid var(--border); }
+    table.history-table tbody tr:hover { background: #f8fafc; }
+
+    /* KPI & CHARTS */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .kpi-card { background: var(--card); border: 1px solid var(--border); border-top: 3px solid var(--cb); padding: 14px; border-radius: 10px; }
+    .kpi-card.ch-kpi { border-top-color: var(--ch); }
+    .kpi-label { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; }
+    .kpi-value { font-size: 24px; font-weight: 800; color: var(--text); margin-top: 6px; }
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+    .chart-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .chart-card h4 { margin: 0 0 10px 0; font-size: 13.5px; color: #334155; font-weight: 700; }
+    .chart-wrap { position: relative; height: 260px; }
+
+    /* MODALS */
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55); justify-content: center; align-items: center; z-index: 1000; padding: 10px; }
+    .modal-content { background: #fff; width: 100%; max-width: 650px; max-height: 90vh; overflow-y: auto; border-radius: 12px; padding: 16px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+    .modal-content.modal-wide { max-width: 1360px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .modal-meta { display: flex; flex-wrap: wrap; gap: 14px; background: #f8fafc; border: 1px solid var(--border); padding: 10px 12px; border-radius: 8px; margin-bottom: 10px; font-size: 13px; }
+    .status-msg { margin-top: 8px; font-weight: 600; font-size: 13px; }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      .app-shell { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; flex-direction: row; align-items: center; flex-wrap: wrap; padding: 8px 10px; gap: 6px; }
+      .sidebar-brand { border-bottom: none; padding: 4px 6px; }
+      .sidebar-section { display: none; }
+      .nav-btn { width: auto; margin: 0; padding: 7px 10px; font-size: 12.5px; }
+      .sidebar-footer { margin-top: 0; margin-left: auto; border-top: none; padding: 0; display: flex; align-items: center; gap: 8px; }
+      .sidebar-user { margin-bottom: 0; font-size: 12px; }
+      .btn-logout { width: auto; padding: 6px 10px; }
+      .content-body { padding: 12px 10px 24px; }
+      .topbar { padding: 10px 12px; }
+    }
+    @media (max-width: 820px) {
+      .mobile-block-tabs { display: flex; }
+      table.input-grid#gridTable th[data-b], table.input-grid#gridTable td[data-b],
+      table.input-grid#chGridTable th[data-b], table.input-grid#chGridTable td[data-b] { display: none; }
+      table.input-grid#gridTable.show-b0 [data-b="0"], table.input-grid#gridTable.show-b1 [data-b="1"],
+      table.input-grid#gridTable.show-b2 [data-b="2"], table.input-grid#gridTable.show-b3 [data-b="3"],
+      table.input-grid#chGridTable.show-b0 [data-b="0"], table.input-grid#chGridTable.show-b1 [data-b="1"],
+      table.input-grid#chGridTable.show-b2 [data-b="2"], table.input-grid#chGridTable.show-b3 [data-b="3"] { display: table-cell; }
+      table.input-grid#gridTable input.cell-input, table.input-grid#chGridTable input.cell-input { width: 100%; min-width: 56px; padding: 8px 2px; font-size: 15px; }
+      .actions { width: 100%; }
+      .actions .btn { flex: 1; padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- LOGIN SCREEN -->
+  <div id="loginScreen" class="login-wrap">
+    <div class="login-screen">
+      <div class="login-lang-wrap">
+        <div class="lang-switch">
+          <button class="lang-btn active" data-lang="vi" onclick="setLang('vi')">VI</button>
+          <button class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button>
+          <button class="lang-btn" data-lang="lo" onclick="setLang('lo')">ລາວ</button>
+        </div>
+      </div>
+      <div class="login-brand">
+        <h2 id="t_loginTitle">Đăng Nhập Hệ Thống</h2>
+      </div>
+      <div class="form-group" style="margin-bottom:12px;">
+        <label id="t_userLabel">Tài khoản:</label>
+        <input type="text" id="loginUser" placeholder="admin / giamsat">
+      </div>
+      <div class="form-group" style="margin-bottom:10px;">
+        <label id="t_pinLabel">Mã PIN:</label>
+        <input type="password" id="loginPin" placeholder="Nhập mã PIN" onkeydown="if(event.key==='Enter') doLogin()">
+      </div>
+      <div style="display:flex; align-items:center; gap:7px; margin-bottom:14px; font-size:13px; color:#334155;">
+        <input type="checkbox" id="rememberMe" style="width:16px; height:16px; cursor:pointer;">
+        <label for="rememberMe" id="t_remember" style="cursor:pointer; user-select:none;">Nhớ tài khoản &amp; mã PIN</label>
+      </div>
+      <button class="btn btn-save" id="t_loginBtn" style="width:100%; padding:11px;" onclick="doLogin()">Đăng nhập</button>
+      <div id="loginMsg" class="status-msg" style="color:#dc2626; text-align:center;"></div>
+      <div class="login-hint" id="t_loginHint">
+        <b>Tài khoản mặc định (tab <code>Users</code> trong Google Sheet):</b><br>
+        • Admin (toàn quyền): <code>admin</code> / PIN <code>1234</code><br>
+        • Giám sát (nhập &amp; xem): <code>giamsat</code> / PIN <code>1111</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP SHELL -->
+  <div id="appContainer" class="app-shell" style="display:none;">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span id="sidebarLogo"></span>
+        <div class="sidebar-brand-title" id="sidebarBrandTitle">Nông Trại Chuối</div>
+      </div>
+      <div class="sidebar-section" id="t_navSection">PHÂN HỆ</div>
+      <button class="nav-btn active-cb" id="modBtnCB" onclick="switchModule('cb')">CẮT BẮP</button>
+      <button class="nav-btn" id="modBtnCH" onclick="switchModule('ch')">💉 CHÍCH BẮP</button>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <span id="userDisplayName"></span>
+          <span id="userRoleTag" class="role-tag"></span>
+        </div>
+        <button class="btn-logout" id="t_logout" onclick="doLogout()">Đăng xuất</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 class="app-title" id="appTitle">Quản lý Lịch Cắt Bắp &amp; Chích Bắp</h1>
+        </div>
+        <div class="topbar-right">
+          <div class="lang-switch">
+            <button class="lang-btn active" data-lang="vi" onclick="setLang('vi')">🇻🇳 VI</button>
+            <button class="lang-btn" data-lang="en" onclick="setLang('en')">🇬🇧 EN</button>
+            <button class="lang-btn" data-lang="lo" onclick="setLang('lo')">🇱🇦 ລາວ</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-body">
+        <!-- ======================== PHÂN HỆ CẮT BẮP ======================== -->
+        <div id="module-cb">
+          <div class="sub-tabs">
+            <button class="tab-btn active" id="t_cbTabForm" onclick="switchTab('form')">📋 Nhập Lịch</button>
+            <button class="tab-btn" id="t_cbTabHistory" onclick="switchTab('history')">🕒 Lịch Sử</button>
+            <button class="tab-btn" id="t_cbTabStats" onclick="switchTab('stats')">📊 Thống Kê &amp; Biểu Đồ</button>
+          </div>
+
+          <div id="tab-form">
+            <div id="editBanner" class="edit-banner">
+              <span>✏️ <b id="t_editingLabel">Đang chỉnh sửa phiếu:</b> <span id="editIdLabel"></span></span>
+              <button class="btn btn-reset btn-sm" id="t_cancelEdit" onclick="cancelEdit()">Hủy sửa / Tạo mới</button>
+            </div>
+
+            <div class="card">
+              <div class="header-form">
+                <div class="form-group"><label id="t_lblGS">Giám sát:</label><input type="text" id="giamSat" placeholder="Nhập tên giám sát"></div>
+                <div class="form-group"><label id="t_lblDate">Nhập ngày:</label><input type="date" id="ngayCat"></div>
+                <div class="form-group"><label id="t_lblLo">Lô/Kênh:</label><input type="text" id="loKenh" placeholder="VD: 18.5"></div>
+                <div class="actions">
+                  <button class="btn btn-save" id="btnSave" onclick="saveData()">💾 Lưu</button>
+                  <button class="btn btn-danger" id="t_btnReset" onclick="resetForm()">🔄 Reset</button>
+                </div>
+              </div>
+              <div id="statusMsg" class="status-msg"></div>
+            </div>
+
+            <div class="card">
+              <div class="mobile-block-tabs">
+                <button class="block-tab active" onclick="showMobileBlock(0, this)">1–35</button>
+                <button class="block-tab" onclick="showMobileBlock(1, this)">36–70</button>
+                <button class="block-tab" onclick="showMobileBlock(2, this)">71–105</button>
+                <button class="block-tab" onclick="showMobileBlock(3, this)">106–140</button>
+              </div>
+              <div class="grid-wrapper">
+                <table class="input-grid show-b0" id="gridTable">
+                  <thead id="cbGridHead"></thead>
+                  <tbody id="gridBody"></tbody>
+                  <tfoot><tr class="block-total" id="blockTotalsRow"></tr></tfoot>
+                </table>
+              </div>
+              <div class="summary-box">
+                <table class="summary-table">
+                  <thead id="cbSummaryHead">
+                    <tr><th rowspan="2">TỔNG SỐ BẮP</th><th>TỔNG BUỒNG</th><th>6 nải</th><th>7 nải</th><th>8 nải</th><th>>=9 nải</th></tr>
+                    <tr><td class="grand-val" id="grandBuong">0</td><td class="grand-val" id="grandN6">0</td><td class="grand-val" id="grandN7">0</td><td class="grand-val" id="grandN8">0</td><td class="grand-val" id="grandN9">0</td></tr>
+                  </thead>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div id="tab-history" style="display:none;">
+            <div class="card">
+              <div class="history-toolbar">
+                <input type="text" id="searchHistory" placeholder="Tìm theo Giám sát, Ngày, Lô/Kênh..." oninput="renderHistory()">
+                <div class="actions">
+                  <input type="date" id="cbFromDate" title="Từ ngày">
+                  <span>→</span>
+                  <input type="date" id="cbToDate" title="Đến ngày">
+                  <button class="btn btn-excel" id="t_cbExport" onclick="exportExcel('cb')">📥 Xuất Excel Cắt Bắp</button>
+                  <button class="btn btn-save" id="t_cbReload" onclick="loadHistory()">🔄 Tải lại</button>
+                </div>
+              </div>
+              <div class="grid-wrapper">
+                <table class="history-table">
+                  <thead id="cbHistHead"></thead>
+                  <tbody id="historyBody"><tr><td colspan="11">...</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div id="tab-stats" style="display:none;">
+            <div class="card">
+              <div class="header-form">
+                <div class="form-group"><label id="t_lblFilterM">Lọc theo Tháng:</label><select id="statMonth" onchange="renderStats()"></select></div>
+                <div class="form-group"><label id="t_lblFilterGS">Lọc theo Giám sát:</label><select id="statGiamSat" onchange="renderStats()"></select></div>
+                <div class="form-group"><label id="t_lblFilterLo">Lọc theo Lô/Kênh:</label><select id="statLo" onchange="renderStats()"></select></div>
+                <div class="actions"><button class="btn btn-save" id="t_cbRefresh" onclick="loadHistory(true)">🔄 Làm mới</button></div>
+              </div>
+            </div>
+            <div class="kpi-grid">
+              <div class="kpi-card"><div class="kpi-label" id="t_kpiPhieu">SỐ PHIẾU</div><div class="kpi-value" id="kpiPhieu">0</div></div>
+              <div class="kpi-card"><div class="kpi-label" id="t_kpiBuong">TỔNG SỐ BUỒNG</div><div class="kpi-value" id="kpiBuong">0</div></div>
+              <div class="kpi-card"><div class="kpi-label" id="t_kpiN6">6 NẢI</div><div class="kpi-value" id="kpiN6">0</div></div>
+              <div class="kpi-card"><div class="kpi-label" id="t_kpiN7">7 NẢI</div><div class="kpi-value" id="kpiN7">0</div></div>
+              <div class="kpi-card"><div class="kpi-label" id="t_kpiN8">8 NẢI</div><div class="kpi-value" id="kpiN8">0</div></div>
+              <div class="kpi-card"><div class="kpi-label" id="t_kpiN9">>=9 NẢI</div><div class="kpi-value" id="kpiN9">0</div></div>
+            </div>
+            <div id="chartWarning" class="status-msg" style="color:#b45309; display:none;"></div>
+            <div class="charts-grid">
+              <div class="chart-card"><h4 id="t_chTitleMonth">Tổng buồng theo Tháng</h4><div class="chart-wrap"><canvas id="chartMonth"></canvas></div></div>
+              <div class="chart-card"><h4 id="t_chTitleGS">Tổng buồng theo Giám sát</h4><div class="chart-wrap"><canvas id="chartGiamSat"></canvas></div></div>
+              <div class="chart-card"><h4 id="t_chTitleLo">Tổng buồng theo Lô/Kênh</h4><div class="chart-wrap"><canvas id="chartLo"></canvas></div></div>
+              <div class="chart-card"><h4 id="t_chTitleNai">Tỷ lệ phân loại nải (6 / 7 / 8 / >=9)</h4><div class="chart-wrap"><canvas id="chartNai"></canvas></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================== PHÂN HỆ CHÍCH BẮP ======================== -->
+        <div id="module-ch" style="display:none;">
+          <div class="sub-tabs">
+            <button class="tab-btn active-blue" id="chTabBtnForm" onclick="switchChTab('form')">💉 Nhập Chích Bắp</button>
+            <button class="tab-btn" id="chTabBtnHistory" onclick="switchChTab('history')">🕒 Lịch Sử Chích Bắp</button>
+            <button class="tab-btn" id="chTabBtnStats" onclick="switchChTab('stats')">📊 Thống Kê Chích Bắp</button>
+          </div>
+
+          <div id="ch-tab-form">
+            <div id="chEditBanner" class="edit-banner">
+              <span>✏️ <b id="t_chEditingLabel">Đang chỉnh sửa phiếu Chích Bắp:</b> <span id="chEditIdLabel"></span></span>
+              <button class="btn btn-reset btn-sm" id="t_chCancelEdit" onclick="cancelChEdit()">Hủy sửa / Tạo mới</button>
+            </div>
+
+            <div class="card">
+              <div class="header-form">
+                <div class="form-group"><label id="t_chLblGS">Giám sát:</label><input type="text" id="chGiamSat" placeholder="Nhập tên giám sát"></div>
+                <div class="form-group"><label id="t_chLblDate">Nhập ngày:</label><input type="date" id="chNgay"></div>
+                <div class="form-group"><label id="t_chLblLo">Lô/Kênh:</label><input type="text" id="chLoKenh" placeholder="VD: 18.5"></div>
+                <div class="actions">
+                  <button class="btn btn-save-blue" id="chBtnSave" onclick="saveChData()">💾 Lưu Chích Bắp</button>
+                  <button class="btn btn-danger" id="t_chBtnReset" onclick="resetChForm()">🔄 Reset</button>
+                </div>
+              </div>
+              <div id="chStatusMsg" class="status-msg"></div>
+            </div>
+
+            <div class="card">
+              <div class="mobile-block-tabs">
+                <button class="block-tab active" onclick="showChMobileBlock(0, this)">1–35</button>
+                <button class="block-tab" onclick="showChMobileBlock(1, this)">36–70</button>
+                <button class="block-tab" onclick="showChMobileBlock(2, this)">71–105</button>
+                <button class="block-tab" onclick="showChMobileBlock(3, this)">106–140</button>
+              </div>
+              <div class="grid-wrapper">
+                <table class="input-grid show-b0" id="chGridTable">
+                  <thead id="chGridHead"></thead>
+                  <tbody id="chGridBody"></tbody>
+                  <tfoot><tr class="block-total" id="chBlockTotalsRow"></tr></tfoot>
+                </table>
+              </div>
+              <div class="summary-box">
+                <table class="summary-table">
+                  <thead>
+                    <tr><th id="t_chSummaryTitle">TỔNG SỐ BUỒNG CHÍCH BẮP</th></tr>
+                    <tr><td class="grand-val" id="chGrandBuong">0</td></tr>
+                  </thead>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div id="ch-tab-history" style="display:none;">
+            <div class="card">
+              <div class="history-toolbar">
+                <input type="text" id="chSearchHistory" placeholder="Tìm theo Giám sát, Ngày, Lô/Kênh..." oninput="renderChHistory()">
+                <div class="actions">
+                  <input type="date" id="chFromDate" title="Từ ngày">
+                  <span>→</span>
+                  <input type="date" id="chToDate" title="Đến ngày">
+                  <button class="btn btn-excel" id="t_chExport" onclick="exportExcel('ch')">📥 Xuất Excel Chích Bắp</button>
+                  <button class="btn btn-save-blue" id="t_chReload" onclick="loadChHistory()">🔄 Tải lại</button>
+                </div>
+              </div>
+              <div class="grid-wrapper">
+                <table class="history-table">
+                  <thead id="chHistHead"></thead>
+                  <tbody id="chHistoryBody"><tr><td colspan="7">...</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div id="ch-tab-stats" style="display:none;">
+            <div class="card">
+              <div class="header-form">
+                <div class="form-group"><label id="t_chLblFilterM">Lọc theo Tháng:</label><select id="chStatMonth" onchange="renderChStats()"></select></div>
+                <div class="form-group"><label id="t_chLblFilterGS">Lọc theo Giám sát:</label><select id="chStatGiamSat" onchange="renderChStats()"></select></div>
+                <div class="form-group"><label id="t_chLblFilterLo">Lọc theo Lô/Kênh:</label><select id="chStatLo" onchange="renderChStats()"></select></div>
+                <div class="actions"><button class="btn btn-save-blue" id="t_chRefresh" onclick="loadChHistory(true)">🔄 Làm mới</button></div>
+              </div>
+            </div>
+            <div class="kpi-grid">
+              <div class="kpi-card ch-kpi"><div class="kpi-label" id="t_chKpiPhieu">SỐ PHIẾU</div><div class="kpi-value" id="chKpiPhieu">0</div></div>
+              <div class="kpi-card ch-kpi"><div class="kpi-label" id="t_chKpiBuong">TỔNG SỐ BUỒNG</div><div class="kpi-value" id="chKpiBuong">0</div></div>
+            </div>
+            <div class="charts-grid">
+              <div class="chart-card"><h4 id="t_chTitleMonth2">Tổng buồng theo Tháng</h4><div class="chart-wrap"><canvas id="chChartMonth"></canvas></div></div>
+              <div class="chart-card"><h4 id="t_chTitleGS2">Tổng buồng theo Giám sát</h4><div class="chart-wrap"><canvas id="chChartGiamSat"></canvas></div></div>
+              <div class="chart-card"><h4 id="t_chTitleLo2">Tổng buồng theo Lô/Kênh</h4><div class="chart-wrap"><canvas id="chChartLo"></canvas></div></div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL XEM CHI TIẾT -->
+  <div class="modal-backdrop" id="detailModal" onclick="if(event.target===this) closeModal()">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle" style="margin:0;">Chi tiết phiếu</h3>
+        <button class="btn btn-danger btn-sm" id="t_closeModal" onclick="closeModal()">Đóng</button>
+      </div>
+      <div class="grid-wrapper">
+        <table class="history-table" style="min-width:100%;">
+          <thead id="detailHead"></thead>
+          <tbody id="detailBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL XEM PDF -->
+  <div class="modal-backdrop" id="pdfModal" onclick="if(event.target===this) closePdfModal()">
+    <div class="modal-content modal-wide">
+      <div class="modal-header">
+        <h3 id="pdfModalTitle" style="margin:0;">Xem trước PDF — Bảng 1–140</h3>
+        <div class="btn-group">
+          <button class="btn btn-view" id="t_printPdf" onclick="printPdfView()">🖨️ In / Lưu PDF</button>
+          <button class="btn btn-danger btn-sm" id="t_closePdf" onclick="closePdfModal()">Đóng</button>
+        </div>
+      </div>
+      <div id="pdfPrintArea">
+        <div class="modal-meta" id="pdfModalMeta"></div>
+        <div class="grid-wrapper">
+          <table class="input-grid">
+            <thead id="pdfGridHead"></thead>
+            <tbody id="pdfGridBody"></tbody>
+            <tfoot><tr class="block-total" id="pdfBlockTotalsRow"></tr></tfoot>
+          </table>
+        </div>
+        <div class="summary-box" id="pdfSummaryBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const LOGO_HTML = '<svg class="logo-bap" viewBox="0 0 120 60" xmlns="http://www.w3.org/2000/svg">' +
+      '<path d="M10,22 C16,18 22,22 28,20 C34,18 36,24 40,26 L40,42 C34,44 30,40 24,42 C18,44 12,40 10,36 Z" fill="#9c6634" stroke="#5c3a1d" stroke-width="2"/>' +
+      '<ellipse cx="10" cy="29" rx="4" ry="7" fill="#e8c3a2" stroke="#5c3a1d" stroke-width="1.5"/>' +
+      '<path d="M38,24 C46,12 62,10 66,14 C56,20 48,26 42,28 Z" fill="#f7c99b" stroke="#e07a14" stroke-width="1.5"/>' +
+      '<path d="M56,12 Q60,8 64,12 Q68,10 68,16" fill="none" stroke="#f5a623" stroke-width="2.5" stroke-linecap="round"/>' +
+      '<path d="M36,28 C55,14 90,18 112,32 C90,48 56,52 36,40 Z" fill="#a82a4e" stroke="#69122b" stroke-width="2"/>' +
+      '<path d="M40,34 C60,28 88,28 110,32" fill="none" stroke="#69122b" stroke-width="1.5"/>' +
+      '<path d="M42,26 C64,20 88,22 106,30" fill="none" stroke="#d45d7e" stroke-width="1.5"/>' +
+      '<path d="M42,40 C64,44 86,42 104,35" fill="none" stroke="#851938" stroke-width="1.5"/>' +
+      '</svg>';
+
+    const I18N = {
+      vi: {
+        loginTitle: 'Đăng Nhập Hệ Thống',
+        userLabel: 'Tài khoản:',
+        pinLabel: 'Mã PIN:',
+        pinPh: 'Nhập mã PIN',
+        remember: 'Nhớ tài khoản & mã PIN',
+        loginBtn: 'Đăng nhập',
+        loginChecking: 'Đang kiểm tra...',
+        loginEmpty: 'Vui lòng nhập đầy đủ tài khoản và mã PIN.',
+        loginFail: 'Đăng nhập thất bại.',
+        loginHint: '<b>Tài khoản mặc định (tab <code>Users</code> trong Google Sheet):</b><br>• Admin (toàn quyền): <code>admin</code> / PIN <code>1234</code><br>• Giám sát (nhập &amp; xem): <code>giamsat</code> / PIN <code>1111</code>',
+        brand: 'Nông Trại Chuối',
+        navSection: 'PHÂN HỆ',
+        appTitle: 'Quản lý Lịch Cắt Bắp & Chích Bắp',
+        logout: 'Đăng xuất',
+        modCB: 'CẮT BẮP',
+        modCH: '💉 CHÍCH BẮP',
+        cbTabForm: '📋 Nhập Lịch',
+        cbTabHistory: '🕒 Lịch Sử',
+        cbTabStats: '📊 Thống Kê & Biểu Đồ',
+        chTabForm: '💉 Nhập Chích Bắp',
+        chTabHistory: '🕒 Lịch Sử Chích Bắp',
+        chTabStats: '📊 Thống Kê Chích Bắp',
+        lblGS: 'Giám sát:',
+        gsPh: 'Nhập tên giám sát',
+        lblDate: 'Nhập ngày:',
+        lblLo: 'Lô/Kênh:',
+        loPh: 'VD: 18.5',
+        btnSave: '💾 Lưu',
+        btnSaveCh: '💾 Lưu Chích Bắp',
+        btnUpdate: '💾 Cập nhật phiếu',
+        btnReset: '🔄 Reset',
+        btnReload: '🔄 Tải lại',
+        btnRefresh: '🔄 Làm mới',
+        btnExportCB: '📥 Xuất Excel Cắt Bắp',
+        btnExportCH: '📥 Xuất Excel Chích Bắp',
+        editingCB: 'Đang chỉnh sửa phiếu:',
+        editingCH: 'Đang chỉnh sửa phiếu Chích Bắp:',
+        cancelEdit: 'Hủy sửa / Tạo mới',
+        colHang: 'Hàng',
+        colBuong: 'Số buồng',
+        n6: '6 nải', n7: '7 nải', n8: '8 nải', n9: '>=9 nải',
+        total: 'TỔNG',
+        summaryCB: 'TỔNG SỐ BẮP',
+        summaryBuong: 'TỔNG BUỒNG',
+        summaryCH: 'TỔNG SỐ BUỒNG CHÍCH BẮP',
+        searchPh: 'Tìm Giám sát, Ngày, Lô/Kênh...',
+        thId: 'ID', thTime: 'Thời gian lưu', thDateCut: 'Ngày cắt', thDateInj: 'Ngày chích',
+        thGS: 'Giám sát', thLo: 'Lô/Kênh', thTotal: 'Tổng buồng', thAction: 'Thao tác',
+        btnView: 'Xem', btnPdf: 'PDF', btnEdit: 'Sửa', btnDel: 'Xóa',
+        noData: 'Chưa có dữ liệu phù hợp.',
+        loading: 'Đang tải dữ liệu...',
+        filterMonth: 'Lọc theo Tháng:', filterGS: 'Lọc theo Giám sát:', filterLo: 'Lọc theo Lô/Kênh:',
+        allMonths: 'Tất cả các tháng', allGS: 'Tất cả giám sát', allLo: 'Tất cả lô/kênh',
+        kpiPhieu: 'SỐ PHIẾU', kpiBuong: 'TỔNG SỐ BUỒNG',
+        chMonth: 'Tổng buồng theo Tháng', chGS: 'Tổng buồng theo Giám sát', chLo: 'Tổng buồng theo Lô/Kênh',
+        chNai: 'Tỷ lệ phân loại nải (6 / 7 / 8 / >=9)',
+        close: 'Đóng', printPdf: '🖨️ In / Lưu PDF',
+        fillReq: '⚠️ Vui lòng nhập đầy đủ Giám sát, Ngày và Lô/Kênh.',
+        saving: '⏳ Đang lưu dữ liệu...', updating: '⏳ Đang cập nhật phiếu...',
+        confirmReset: 'Bạn có chắc muốn xóa toàn bộ số liệu đang nhập?',
+        confirmDel: 'Bạn có chắc muốn XÓA VĨNH VIỄN phiếu ',
+        adminOnly: 'Chỉ Admin mới có quyền thực hiện thao tác này.',
+        noRows: 'Không có hàng nào có số lượng > 0.',
+        dateRangeErr: 'Ngày bắt đầu không được lớn hơn ngày kết thúc.'
+      },
+      en: {
+        loginTitle: 'System Login',
+        userLabel: 'Username:',
+        pinLabel: 'PIN Code:',
+        pinPh: 'Enter PIN',
+        remember: 'Remember account & PIN',
+        loginBtn: 'Sign In',
+        loginChecking: 'Checking...',
+        loginEmpty: 'Please enter both username and PIN.',
+        loginFail: 'Login failed.',
+        loginHint: '<b>Default accounts (<code>Users</code> tab in Google Sheet):</b><br>• Admin (full access): <code>admin</code> / PIN <code>1234</code><br>• Supervisor (input &amp; view): <code>giamsat</code> / PIN <code>1111</code>',
+        brand: 'Banana Farm',
+        navSection: 'MODULES',
+        appTitle: 'Banana Blossom Cutting & Injection Log',
+        logout: 'Log Out',
+        modCB: 'CUTTING',
+        modCH: '💉 INJECTION',
+        cbTabForm: '📋 Data Entry',
+        cbTabHistory: '🕒 History',
+        cbTabStats: '📊 Statistics & Charts',
+        chTabForm: '💉 Injection Entry',
+        chTabHistory: '🕒 Injection History',
+        chTabStats: '📊 Injection Stats',
+        lblGS: 'Supervisor:',
+        gsPh: 'Enter supervisor name',
+        lblDate: 'Date:',
+        lblLo: 'Lot/Canal:',
+        loPh: 'e.g. 18.5',
+        btnSave: '💾 Save',
+        btnSaveCh: '💾 Save Injection',
+        btnUpdate: '💾 Update Record',
+        btnReset: '🔄 Reset',
+        btnReload: '🔄 Reload',
+        btnRefresh: '🔄 Refresh',
+        btnExportCB: '📥 Export Excel (Cutting)',
+        btnExportCH: '📥 Export Excel (Injection)',
+        editingCB: 'Editing record:',
+        editingCH: 'Editing injection record:',
+        cancelEdit: 'Cancel / New',
+        colHang: 'Row',
+        colBuong: 'Bunches',
+        n6: '6 hands', n7: '7 hands', n8: '8 hands', n9: '>=9 hands',
+        total: 'TOTAL',
+        summaryCB: 'TOTAL SUMMARY',
+        summaryBuong: 'TOTAL BUNCHES',
+        summaryCH: 'TOTAL INJECTED BUNCHES',
+        searchPh: 'Search Supervisor, Date, Lot...',
+        thId: 'ID', thTime: 'Saved Time', thDateCut: 'Cut Date', thDateInj: 'Inject Date',
+        thGS: 'Supervisor', thLo: 'Lot/Canal', thTotal: 'Total Bunches', thAction: 'Actions',
+        btnView: 'View', btnPdf: 'PDF', btnEdit: 'Edit', btnDel: 'Delete',
+        noData: 'No matching records found.',
+        loading: 'Loading...',
+        filterMonth: 'Filter by Month:', filterGS: 'Filter by Supervisor:', filterLo: 'Filter by Lot/Canal:',
+        allMonths: 'All months', allGS: 'All supervisors', allLo: 'All lots/canals',
+        kpiPhieu: 'RECORDS', kpiBuong: 'TOTAL BUNCHES',
+        chMonth: 'Total Bunches by Month', chGS: 'Total Bunches by Supervisor', chLo: 'Total Bunches by Lot/Canal',
+        chNai: 'Hand Distribution (6 / 7 / 8 / >=9)',
+        close: 'Close', printPdf: '🖨️ Print / Save PDF',
+        fillReq: '⚠️ Please enter Supervisor, Date, and Lot/Canal.',
+        saving: '⏳ Saving data...', updating: '⏳ Updating record...',
+        confirmReset: 'Are you sure you want to clear all entered data?',
+        confirmDel: 'Permanently DELETE record ',
+        adminOnly: 'Only Admin can perform this action.',
+        noRows: 'No rows with quantity > 0.',
+        dateRangeErr: 'Start date cannot be later than end date.'
+      },
+      lo: {
+        loginTitle: 'ເຂົ້າສູ່ລະບົບ',
+        userLabel: 'ຊື່ຜູ້ໃຊ້:',
+        pinLabel: 'ລະຫັດ PIN:',
+        pinPh: 'ປ້ອນລະຫັດ PIN',
+        remember: 'ຈື່ບັນຊີ ແລະ ລະຫັດ PIN',
+        loginBtn: 'ເຂົ້າສູ່ລະບົບ',
+        loginChecking: 'ກຳລັງກວດສອບ...',
+        loginEmpty: 'ກະລຸນາປ້ອນຊື່ຜູ້ໃຊ້ ແລະ ລະຫັດ PIN.',
+        loginFail: 'ເຂົ້າສູ່ລະບົບບໍ່ສຳເລັດ.',
+        loginHint: '<b>ບັນຊີເລີ່ມຕົ້ນ (ແທັບ <code>Users</code> ໃນ Google Sheet):</b><br>• Admin (ສິດເຕັມ): <code>admin</code> / PIN <code>1234</code><br>• ຜູ້ຄຸມງານ (ປ້ອນ &amp; ເບິ່ງ): <code>giamsat</code> / PIN <code>1111</code>',
+        brand: 'ສວນກ້ວຍ',
+        navSection: 'ພາກສ່ວນ',
+        appTitle: 'ຈັດການຕາຕະລາງຕັດປີກ້ວຍ & ສັກປີກ້ວຍ',
+        logout: 'ອອກຈາກລະບົບ',
+        modCB: 'ຕັດປີກ້ວຍ',
+        modCH: '💉 ສັກປີກ້ວຍ',
+        cbTabForm: '📋 ປ້ອນຂໍ້ມູນ',
+        cbTabHistory: '🕒 ປະຫວັດ',
+        cbTabStats: '📊 ສະຖິຕິ & ກຣາຟ',
+        chTabForm: '💉 ປ້ອນຂໍ້ມູນສັກປີ',
+        chTabHistory: '🕒 ປະຫວັດສັກປີ',
+        chTabStats: '📊 ສະຖິຕິສັກປີ',
+        lblGS: 'ຜູ້ຄຸມງານ:',
+        gsPh: 'ປ້ອນຊື່ຜູ້ຄຸມງານ',
+        lblDate: 'ວັນທີ:',
+        lblLo: 'ລ໋ອກ/ຕອນ:',
+        loPh: 'ຕົວຢ່າງ: 18.5',
+        btnSave: '💾 ບັນທຶກ',
+        btnSaveCh: '💾 ບັນທຶກສັກປີ',
+        btnUpdate: '💾 ອັບເດດຂໍ້ມູນ',
+        btnReset: '🔄 ລ້າງຂໍ້ມູນ',
+        btnReload: '🔄 ໂຫຼດໃໝ່',
+        btnRefresh: '🔄 ອັບເດດ',
+        btnExportCB: '📥 ສົ່ງອອກ Excel (ຕັດປີ)',
+        btnExportCH: '📥 ສົ່ງອອກ Excel (ສັກປີ)',
+        editingCB: 'ກຳລັງແກ້ໄຂໃບ:',
+        editingCH: 'ກຳລັງແກ້ໄຂໃບສັກປີ:',
+        cancelEdit: 'ຍົກເລີກ / ສ້າງໃໝ່',
+        colHang: 'ແຖວ',
+        colBuong: 'ຈຳນວນເຄືອ',
+        n6: '6 ຫວີ', n7: '7 ຫວີ', n8: '8 ຫວີ', n9: '>=9 ຫວີ',
+        total: 'ລວມ',
+        summaryCB: 'ລວມທັງໝົດ',
+        summaryBuong: 'ລວມເຄືອ',
+        summaryCH: 'ລວມຈຳນວນເຄືອສັກປີ',
+        searchPh: 'ຄົ້ນຫາ ຜູ້ຄຸມງານ, ວັນທີ, ຕອນ...',
+        thId: 'ລະຫັດ', thTime: 'ເວລາບັນທຶກ', thDateCut: 'ວັນທີຕັດ', thDateInj: 'ວັນທີສັກ',
+        thGS: 'ຜູ້ຄຸມງານ', thLo: 'ລ໋ອກ/ຕອນ', thTotal: 'ລວມເຄືອ', thAction: 'ຄຳສັ່ງ',
+        btnView: 'ເບິ່ງ', btnPdf: 'PDF', btnEdit: 'ແກ້ໄຂ', btnDel: 'ລົບ',
+        noData: 'ບໍ່ພົບຂໍ້ມູນທີ່ຕ້ອງການ.',
+        loading: 'ກຳລັງໂຫຼດ...',
+        filterMonth: 'ກັ່ນຕອງຕາມເດືອນ:', filterGS: 'ກັ່ນຕອງຕາມຜູ້ຄຸມງານ:', filterLo: 'ກັ່ນຕອງຕາມລ໋ອກ/ຕອນ:',
+        allMonths: 'ທຸກເດືອນ', allGS: 'ທຸກຜູ້ຄຸມງານ', allLo: 'ທຸກລ໋ອກ/ຕອນ',
+        kpiPhieu: 'ຈຳນວນໃບ', kpiBuong: 'ລວມເຄືອທັງໝົດ',
+        chMonth: 'ລວມເຄືອຕາມເດືອນ', chGS: 'ລວມເຄືອຕາມຜູ້ຄຸມງານ', chLo: 'ລວມເຄືອຕາມລ໋ອກ/ຕອນ',
+        chNai: 'ອັດຕາສ່ວນຫວີ (6 / 7 / 8 / >=9)',
+        close: 'ປິດ', printPdf: '🖨️ ພິມ / ບັນທຶກ PDF',
+        fillReq: '⚠️ ກະລຸນາປ້ອນ ຜູ້ຄຸມງານ, ວັນທີ ແລະ ລ໋ອກ/ຕອນ.',
+        saving: '⏳ ກຳລັງບັນທຶກ...', updating: '⏳ ກຳລັງອັບເດດ...',
+        confirmReset: 'ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລ້າງຂໍ້ມູນທັງໝົດ?',
+        confirmDel: 'ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລົບໃບ ',
+        adminOnly: 'ສະເພາະ Admin ເທົ່ານັ້ນທີ່ສາມາດເຮັດໄດ້.',
+        noRows: 'ບໍ່ມີແຖວທີ່ມີຈຳນວນ > 0.',
+        dateRangeErr: 'ວັນທີເລີ່ມຕົ້ນຕ້ອງບໍ່ເກີນວັນທີສິ້ນສຸດ.'
+      }
+    };
+
+    let currentLang = 'vi';
+    function t(key) { return (I18N[currentLang] && I18N[currentLang][key]) || I18N.vi[key] || key; }
+
+    function setLang(lang) {
+      currentLang = I18N[lang] ? lang : 'vi';
+      try { localStorage.setItem('cb_lang', currentLang); } catch (e) {}
+      document.documentElement.lang = currentLang;
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-lang') === currentLang);
+      });
+      applyTranslations();
+    }
+
+    function applyTranslations() {
+      const setTxt = (id, key) => { const el = document.getElementById(id); if (el) el.innerText = t(key); };
+      const setHtml = (id, key) => { const el = document.getElementById(id); if (el) el.innerHTML = t(key); };
+      const setPh = (id, key) => { const el = document.getElementById(id); if (el) el.placeholder = t(key); };
+
+      const lt = document.getElementById('t_loginTitle');
+      if (lt) lt.innerHTML = LOGO_HTML + ' ' + t('loginTitle');
+      const sl = document.getElementById('sidebarLogo');
+      if (sl) sl.innerHTML = LOGO_HTML;
+      const mb = document.getElementById('modBtnCB');
+      if (mb) mb.innerHTML = LOGO_HTML + '<span>' + t('modCB') + '</span>';
+
+      setTxt('sidebarBrandTitle', 'brand');
+      setTxt('t_navSection', 'navSection');
+      setTxt('t_userLabel', 'userLabel');
+      setTxt('t_pinLabel', 'pinLabel');
+      setPh('loginPin', 'pinPh');
+      setTxt('t_remember', 'remember');
+      setTxt('t_loginBtn', 'loginBtn');
+      setHtml('t_loginHint', 'loginHint');
+      setTxt('appTitle', 'appTitle');
+      setTxt('t_logout', 'logout');
+      setTxt('modBtnCH', 'modCH');
+      setTxt('t_cbTabForm', 'cbTabForm');
+      setTxt('t_cbTabHistory', 'cbTabHistory');
+      setTxt('t_cbTabStats', 'cbTabStats');
+      setTxt('chTabBtnForm', 'chTabForm');
+      setTxt('chTabBtnHistory', 'chTabHistory');
+      setTxt('chTabBtnStats', 'chTabStats');
+      setTxt('t_lblGS', 'lblGS'); setPh('giamSat', 'gsPh');
+      setTxt('t_lblDate', 'lblDate');
+      setTxt('t_lblLo', 'lblLo'); setPh('loKenh', 'loPh');
+      setTxt('t_chLblGS', 'lblGS'); setPh('chGiamSat', 'gsPh');
+      setTxt('t_chLblDate', 'lblDate');
+      setTxt('t_chLblLo', 'lblLo'); setPh('chLoKenh', 'loPh');
+      setTxt('btnSave', editingId ? 'btnUpdate' : 'btnSave');
+      setTxt('chBtnSave', chEditingId ? 'btnUpdate' : 'btnSaveCh');
+      setTxt('t_btnReset', 'btnReset'); setTxt('t_chBtnReset', 'btnReset');
+      setTxt('t_editingLabel', 'editingCB'); setTxt('t_chEditingLabel', 'editingCH');
+      setTxt('t_cancelEdit', 'cancelEdit'); setTxt('t_chCancelEdit', 'cancelEdit');
+      setPh('searchHistory', 'searchPh'); setPh('chSearchHistory', 'searchPh');
+      setTxt('t_cbReload', 'btnReload'); setTxt('t_chReload', 'btnReload');
+      setTxt('t_cbExport', 'btnExportCB'); setTxt('t_chExport', 'btnExportCH');
+      setTxt('t_cbRefresh', 'btnRefresh'); setTxt('t_chRefresh', 'btnRefresh');
+      setTxt('t_lblFilterM', 'filterMonth'); setTxt('t_lblFilterGS', 'filterGS'); setTxt('t_lblFilterLo', 'filterLo');
+      setTxt('t_chLblFilterM', 'filterMonth'); setTxt('t_chLblFilterGS', 'filterGS'); setTxt('t_chLblFilterLo', 'filterLo');
+      setTxt('t_kpiPhieu', 'kpiPhieu'); setTxt('t_kpiBuong', 'kpiBuong');
+      setTxt('t_kpiN6', 'n6'); setTxt('t_kpiN7', 'n7'); setTxt('t_kpiN8', 'n8'); setTxt('t_kpiN9', 'n9');
+      setTxt('t_chKpiPhieu', 'kpiPhieu'); setTxt('t_chKpiBuong', 'kpiBuong');
+      setTxt('t_chTitleMonth', 'chMonth'); setTxt('t_chTitleGS', 'chGS'); setTxt('t_chTitleLo', 'chLo'); setTxt('t_chTitleNai', 'chNai');
+      setTxt('t_chTitleMonth2', 'chMonth'); setTxt('t_chTitleGS2', 'chGS'); setTxt('t_chTitleLo2', 'chLo');
+      setTxt('t_chSummaryTitle', 'summaryCH');
+      setTxt('t_closeModal', 'close'); setTxt('t_closePdf', 'close'); setTxt('t_printPdf', 'printPdf');
+
+      let cbHead = '<tr>';
+      for (let b = 0; b < 4; b++) {
+        const sep = b < 3 ? ' class="block-sep"' : '';
+        cbHead += '<th data-b="' + b + '" class="col-hang">' + t('colHang') + '</th>' +
+          '<th data-b="' + b + '">' + t('colBuong') + '</th>' +
+          '<th data-b="' + b + '">' + t('n6') + '</th>' +
+          '<th data-b="' + b + '">' + t('n7') + '</th>' +
+          '<th data-b="' + b + '">' + t('n8') + '</th>' +
+          '<th data-b="' + b + '"' + sep + '>' + t('n9') + '</th>';
+      }
+      document.getElementById('cbGridHead').innerHTML = cbHead + '</tr>';
+      document.querySelectorAll('#blockTotalsRow td.label-tong').forEach(el => { el.innerText = t('total'); });
+      document.getElementById('cbSummaryHead').innerHTML =
+        '<tr><th rowspan="2">' + t('summaryCB') + '</th><th>' + t('summaryBuong') + '</th><th>' + t('n6') + '</th><th>' + t('n7') + '</th><th>' + t('n8') + '</th><th>' + t('n9') + '</th></tr>' +
+        '<tr><td class="grand-val" id="grandBuong">' + (document.getElementById('grandBuong')?.innerText || 0) + '</td>' +
+        '<td class="grand-val" id="grandN6">' + (document.getElementById('grandN6')?.innerText || 0) + '</td>' +
+        '<td class="grand-val" id="grandN7">' + (document.getElementById('grandN7')?.innerText || 0) + '</td>' +
+        '<td class="grand-val" id="grandN8">' + (document.getElementById('grandN8')?.innerText || 0) + '</td>' +
+        '<td class="grand-val" id="grandN9">' + (document.getElementById('grandN9')?.innerText || 0) + '</td></tr>';
+
+      let chHead = '<tr>';
+      for (let b = 0; b < 4; b++) {
+        const sep = b < 3 ? ' class="block-sep"' : '';
+        chHead += '<th data-b="' + b + '" class="col-hang">' + t('colHang') + '</th>' +
+          '<th data-b="' + b + '"' + sep + '>' + t('colBuong') + '</th>';
+      }
+      document.getElementById('chGridHead').innerHTML = chHead + '</tr>';
+      document.querySelectorAll('#chBlockTotalsRow td.label-tong').forEach(el => { el.innerText = t('total'); });
+
+      document.getElementById('cbHistHead').innerHTML =
+        '<tr><th>' + t('thId') + '</th><th>' + t('thTime') + '</th><th>' + t('thDateCut') + '</th><th>' + t('thGS') + '</th><th>' + t('thLo') + '</th><th>' + t('thTotal') + '</th><th>' + t('n6') + '</th><th>' + t('n7') + '</th><th>' + t('n8') + '</th><th>' + t('n9') + '</th><th>' + t('thAction') + '</th></tr>';
+      document.getElementById('chHistHead').innerHTML =
+        '<tr><th>' + t('thId') + '</th><th>' + t('thTime') + '</th><th>' + t('thDateInj') + '</th><th>' + t('thGS') + '</th><th>' + t('thLo') + '</th><th>' + t('thTotal') + '</th><th>' + t('thAction') + '</th></tr>';
+
+      if (currentUser) {
+        renderHistory();
+        renderChHistory();
+        populateStatFilters();
+        populateChStatFilters();
+        if (document.getElementById('tab-stats').style.display === 'block') renderStats();
+        if (document.getElementById('ch-tab-stats').style.display === 'block') renderChStats();
+      }
+    }
+
+    let currentUser = null;
+    let currentAuth = null;
+    let historyData = [];
+    let editingId = null;
+    let chHistoryData = [];
+    let chEditingId = null;
+    let charts = {};
+
+    // Cache DOM ô nhập để tính tổng siêu mượt
+    const cbInputs = {};
+    const cbBuongEls = {};
+    const chInputs = {};
+
+    window.addEventListener('DOMContentLoaded', function() {
+      const d1 = document.getElementById('ngayCat');
+      const d2 = document.getElementById('chNgay');
+      if (d1) d1.valueAsDate = new Date();
+      if (d2) d2.valueAsDate = new Date();
+      buildGrid();
+      buildChGrid();
+     
+      setupGridShortcuts();
+setupDraftListeners();
+
+      let savedLang = 'vi';
+      try { savedLang = localStorage.getItem('cb_lang') || 'vi'; } catch (e) {}
+      setLang(savedLang);
+
+      try {
+        const saved = localStorage.getItem('cb_remember_auth');
+        if (saved) {
+          const auth = JSON.parse(saved);
+          document.getElementById('loginUser').value = auth.u || '';
+          document.getElementById('loginPin').value = auth.p || '';
+          document.getElementById('rememberMe').checked = true;
+        }
+      } catch (e) {}
+    });
+
+    function setupGridShortcuts() {
+      const cbCols = ['n6', 'n7', 'n8', 'n9'];
+
+      // Bấm Enter xuống dòng (Shift + Enter lên dòng) - Bảng Cắt Bắp
+      const cbTable = document.getElementById('gridTable');
+      cbTable.addEventListener('keydown', function(e) {
+        if (e.key !== 'Enter') return;
+        const inp = e.target;
+        if (!inp.classList.contains('cell-input')) return;
+        e.preventDefault();
+        const hang = Number(inp.dataset.hang);
+        const type = inp.dataset.type;
+        const nextHang = e.shiftKey ? hang - 1 : hang + 1;
+        if (cbInputs[nextHang] && cbInputs[nextHang][type]) {
+          cbInputs[nextHang][type].focus();
+          cbInputs[nextHang][type].select();
+        }
+      });
+
+      // Copy & Paste nhiều hàng/cột từ Excel/Sheets - Bảng Cắt Bắp
+      cbTable.addEventListener('paste', function(e) {
+        const inp = e.target;
+        if (!inp.classList.contains('cell-input')) return;
+        const text = (e.clipboardData || window.clipboardData).getData('text');
+        if (!text || (!text.includes('\n') && !text.includes('\t'))) return;
+
+        e.preventDefault();
+        const rows = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+        if (rows.length > 0 && rows[rows.length - 1] === '') rows.pop();
+
+        const startHang = Number(inp.dataset.hang);
+        const startColIdx = cbCols.indexOf(inp.dataset.type);
+
+        rows.forEach((rowStr, rIdx) => {
+          const h = startHang + rIdx;
+          if (h > 140 || !cbInputs[h]) return;
+          const cells = rowStr.split('\t');
+          cells.forEach((val, cIdx) => {
+            const colType = cbCols[startColIdx + cIdx];
+            if (!colType) return;
+            const clean = val.replace(/,/g, '').trim();
+            cbInputs[h][colType].value = clean === '' || isNaN(clean) ? '' : Number(clean);
+          });
+        });
+        recalc();
+      });
+
+      // Bấm Enter xuống dòng (Shift + Enter lên dòng) - Bảng Chích Bắp
+      const chTable = document.getElementById('chGridTable');
+      chTable.addEventListener('keydown', function(e) {
+        if (e.key !== 'Enter') return;
+        const inp = e.target;
+        if (!inp.classList.contains('cell-input')) return;
+        e.preventDefault();
+        const hang = Number(inp.dataset.hang);
+        const nextHang = e.shiftKey ? hang - 1 : hang + 1;
+        if (chInputs[nextHang]) {
+          chInputs[nextHang].focus();
+          chInputs[nextHang].select();
+        }
+      });
+
+      // Copy & Paste nhiều hàng từ Excel/Sheets - Bảng Chích Bắp
+      chTable.addEventListener('paste', function(e) {
+        const inp = e.target;
+        if (!inp.classList.contains('cell-input')) return;
+        const text = (e.clipboardData || window.clipboardData).getData('text');
+        if (!text || (!text.includes('\n') && !text.includes('\t'))) return;
+
+        e.preventDefault();
+        const rows = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+        if (rows.length > 0 && rows[rows.length - 1] === '') rows.pop();
+
+        const startHang = Number(inp.dataset.hang);
+        rows.forEach((rowStr, rIdx) => {
+          const h = startHang + rIdx;
+          if (h > 140 || !chInputs[h]) return;
+          const firstCell = rowStr.split('\t')[0].replace(/,/g, '').trim();
+          chInputs[h].value = firstCell === '' || isNaN(firstCell) ? '' : Number(firstCell);
+        });
+        recalcCh();
+      });
+    }
+    // ======================== TỰ LƯU NHÁP (LOCALSTORAGE) ========================
+    const DRAFT_KEY_CB = 'cb_draft_data_v1';
+    const DRAFT_KEY_CH = 'ch_draft_data_v1';
+    let cbDraftTimer = null;
+    let chDraftTimer = null;
+
+    function saveDraftCB() {
+      if (editingId) return; // Không lưu nháp khi đang sửa phiếu cũ
+      clearTimeout(cbDraftTimer);
+      cbDraftTimer = setTimeout(() => {
+        const rows = {};
+        let hasVal = false;
+        for (let hang = 1; hang <= 140; hang++) {
+          const inp = cbInputs[hang];
+          const n6 = inp.n6.value, n7 = inp.n7.value, n8 = inp.n8.value, n9 = inp.n9.value;
+          if (n6 || n7 || n8 || n9) {
+            rows[hang] = { n6, n7, n8, n9 };
+            hasVal = true;
+          }
+        }
+        const giamSat = document.getElementById('giamSat').value;
+        const ngay = document.getElementById('ngayCat').value;
+        const loKenh = document.getElementById('loKenh').value;
+        if (hasVal || giamSat || loKenh) {
+          try {
+            localStorage.setItem(DRAFT_KEY_CB, JSON.stringify({ giamSat, ngay, loKenh, rows }));
+          } catch (e) {}
+        }
+      }, 400);
+    }
+
+    function saveDraftCH() {
+      if (chEditingId) return;
+      clearTimeout(chDraftTimer);
+      chDraftTimer = setTimeout(() => {
+        const rows = {};
+        let hasVal = false;
+        for (let hang = 1; hang <= 140; hang++) {
+          const v = chInputs[hang].value;
+          if (v) { rows[hang] = v; hasVal = true; }
+        }
+        const giamSat = document.getElementById('chGiamSat').value;
+        const ngay = document.getElementById('chNgay').value;
+        const loKenh = document.getElementById('chLoKenh').value;
+        if (hasVal || giamSat || loKenh) {
+          try {
+            localStorage.setItem(DRAFT_KEY_CH, JSON.stringify({ giamSat, ngay, loKenh, rows }));
+          } catch (e) {}
+        }
+      }, 400);
+    }
+
+    function clearDraftCB() { try { localStorage.removeItem(DRAFT_KEY_CB); } catch (e) {} }
+    function clearDraftCH() { try { localStorage.removeItem(DRAFT_KEY_CH); } catch (e) {} }
+
+    function restoreDraftsIfAny() {
+      try {
+        const rawCB = localStorage.getItem(DRAFT_KEY_CB);
+        if (rawCB) {
+          const d = JSON.parse(rawCB);
+          if (d && confirm('Phát hiện bản nháp Cắt Bắp chưa lưu (Lô/Kênh: ' + (d.loKenh || '...') + '). Khôi phục lại?')) {
+            document.getElementById('giamSat').value = d.giamSat || '';
+            if (d.ngay) document.getElementById('ngayCat').value = d.ngay;
+            document.getElementById('loKenh').value = d.loKenh || '';
+            Object.keys(d.rows || {}).forEach(h => {
+              if (!cbInputs[h]) return;
+              cbInputs[h].n6.value = d.rows[h].n6 || '';
+              cbInputs[h].n7.value = d.rows[h].n7 || '';
+              cbInputs[h].n8.value = d.rows[h].n8 || '';
+              cbInputs[h].n9.value = d.rows[h].n9 || '';
+            });
+            recalc();
+          } else {
+            clearDraftCB();
+          }
+        }
+      } catch (e) {}
+
+      try {
+        const rawCH = localStorage.getItem(DRAFT_KEY_CH);
+        if (rawCH) {
+          const d = JSON.parse(rawCH);
+          if (d && confirm('Phát hiện bản nháp Chích Bắp chưa lưu (Lô/Kênh: ' + (d.loKenh || '...') + '). Khôi phục lại?')) {
+            document.getElementById('chGiamSat').value = d.giamSat || '';
+            if (d.ngay) document.getElementById('chNgay').value = d.ngay;
+            document.getElementById('chLoKenh').value = d.loKenh || '';
+            Object.keys(d.rows || {}).forEach(h => {
+              if (chInputs[h]) chInputs[h].value = d.rows[h] || '';
+            });
+            recalcCh();
+          } else {
+            clearDraftCH();
+
+          }
+        }
+      } catch (e) {}
+    }
+
+
+    function setupDraftListeners() {
+      ['giamSat', 'ngayCat', 'loKenh'].forEach(id => {
+        document.getElementById(id).addEventListener('input', saveDraftCB);
+        document.getElementById(id).addEventListener('change', saveDraftCB);
+      });
+      ['chGiamSat', 'chNgay', 'chLoKenh'].forEach(id => {
+        document.getElementById(id).addEventListener('input', saveDraftCH);
+        document.getElementById(id).addEventListener('change', saveDraftCH);
+      });
+      document.getElementById('gridTable').addEventListener('input', saveDraftCB);
+      document.getElementById('gridTable').addEventListener('paste', () => setTimeout(saveDraftCB, 100));
+      document.getElementById('chGridTable').addEventListener('input', saveDraftCH);
+      document.getElementById('chGridTable').addEventListener('paste', () => setTimeout(saveDraftCH, 100));
+      restoreDraftsIfAny();
+    }
+
+    function exportExcel(type) {
+      const fromDate = type === 'cb'
+        ? (document.getElementById('cbFromDate')?.value || '')
+        : (document.getElementById('chFromDate')?.value || '');
+      const toDate = type === 'cb'
+        ? (document.getElementById('cbToDate')?.value || '')
+        : (document.getElementById('chToDate')?.value || '');
+
+      if (fromDate && toDate && fromDate > toDate) {
+        alert(t('dateRangeErr'));
+        return;
+      }
+
+      const runner = google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.url) window.open(res.url, '_blank');
+        })
+        .withFailureHandler(function(err) {
+          alert('Lỗi xuất Excel: ' + (err && err.message ? err.message : err));
+        });
+      if (type === 'cb') runner.exportExcelCatBap(fromDate, toDate);
+      else runner.exportExcelChichBap(fromDate, toDate);
+    }
+
+    function doLogin() {
+      const u = document.getElementById('loginUser').value.trim();
+      const p = document.getElementById('loginPin').value.trim();
+      const msg = document.getElementById('loginMsg');
+      if (!u || !p) { msg.innerText = t('loginEmpty'); return; }
+      msg.style.color = '#2563eb';
+      msg.innerText = t('loginChecking');
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.success) {
+            msg.style.color = '#dc2626';
+            msg.innerText = (res && res.message) ? res.message : t('loginFail');
+            return;
+          }
+          currentUser = res;
+          currentAuth = { username: u, pin: p };
+          try {
+            if (document.getElementById('rememberMe').checked) {
+              localStorage.setItem('cb_remember_auth', JSON.stringify({ u: u, p: p }));
+            } else {
+              localStorage.removeItem('cb_remember_auth');
+            }
+          } catch (e) {}
+          document.getElementById('loginScreen').style.display = 'none';
+          document.getElementById('appContainer').style.display = 'flex';
+          document.getElementById('userDisplayName').innerText = res.hoTen;
+          const tag = document.getElementById('userRoleTag');
+          tag.innerText = res.role;
+          tag.className = 'role-tag' + (res.role === 'ADMIN' ? '' : ' staff');
+        })
+        .withFailureHandler(function(err) {
+          msg.style.color = '#dc2626';
+          msg.innerText = 'Lỗi: ' + (err && err.message ? err.message : err);
+        })
+        .loginUser(u, p);
+    }
+
+    function doLogout() {
+      currentUser = null; currentAuth = null; editingId = null; chEditingId = null;
+      if (!document.getElementById('rememberMe').checked) {
+        document.getElementById('loginPin').value = '';
+      }
+      document.getElementById('loginMsg').innerText = '';
+      document.getElementById('appContainer').style.display = 'none';
+      document.getElementById('loginScreen').style.display = 'flex';
+    }
+
+    function switchModule(mod) {
+      document.getElementById('module-cb').style.display = mod === 'cb' ? 'block' : 'none';
+      document.getElementById('module-ch').style.display = mod === 'ch' ? 'block' : 'none';
+      document.getElementById('modBtnCB').className = 'nav-btn' + (mod === 'cb' ? ' active-cb' : '');
+      document.getElementById('modBtnCH').className = 'nav-btn' + (mod === 'ch' ? ' active-ch' : '');
+    }
+
+    // ======================== CẮT BẮP ========================
+    function showMobileBlock(blockIdx, btn) {
+      document.getElementById('gridTable').className = 'input-grid show-b' + blockIdx;
+      btn.parentNode.querySelectorAll('.block-tab').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function buildGrid() {
+      let html = '';
+      for (let i = 1; i <= 35; i++) {
+        html += '<tr>';
+        for (let b = 0; b < 4; b++) {
+          const hang = i + b * 35;
+          const sepClass = b < 3 ? ' block-sep' : '';
+          html += '<td data-b="' + b + '" class="col-hang">' + hang + '</td>' +
+            '<td data-b="' + b + '" class="col-buong" id="buong-' + hang + '">0</td>' +
+            '<td data-b="' + b + '"><input type="number" min="0" inputmode="numeric" class="cell-input" data-hang="' + hang + '" data-type="n6" oninput="recalc()"></td>' +
+            '<td data-b="' + b + '"><input type="number" min="0" inputmode="numeric" class="cell-input" data-hang="' + hang + '" data-type="n7" oninput="recalc()"></td>' +
+            '<td data-b="' + b + '"><input type="number" min="0" inputmode="numeric" class="cell-input" data-hang="' + hang + '" data-type="n8" oninput="recalc()"></td>' +
+            '<td data-b="' + b + '" class="' + sepClass + '"><input type="number" min="0" inputmode="numeric" class="cell-input" data-hang="' + hang + '" data-type="n9" oninput="recalc()"></td>';
+        }
+        html += '</tr>';
+      }
+      document.getElementById('gridBody').innerHTML = html;
+
+      let totalHtml = '';
+      for (let b = 0; b < 4; b++) {
+        const sepClass = b < 3 ? ' block-sep' : '';
+        totalHtml += '<td data-b="' + b + '" class="label-tong">' + t('total') + '</td>' +
+          '<td data-b="' + b + '" id="b-' + b + '-buong">0</td>' +
+          '<td data-b="' + b + '" id="b-' + b + '-n6">0</td>' +
+          '<td data-b="' + b + '" id="b-' + b + '-n7">0</td>' +
+          '<td data-b="' + b + '" id="b-' + b + '-n8">0</td>' +
+          '<td data-b="' + b + '" id="b-' + b + '-n9" class="' + sepClass + '">0</td>';
+      }
+      document.getElementById('blockTotalsRow').innerHTML = totalHtml;
+
+      for (let hang = 1; hang <= 140; hang++) {
+        cbBuongEls[hang] = document.getElementById('buong-' + hang);
+        cbInputs[hang] = {
+          n6: document.querySelector('#gridTable input[data-hang="' + hang + '"][data-type="n6"]'),
+          n7: document.querySelector('#gridTable input[data-hang="' + hang + '"][data-type="n7"]'),
+          n8: document.querySelector('#gridTable input[data-hang="' + hang + '"][data-type="n8"]'),
+          n9: document.querySelector('#gridTable input[data-hang="' + hang + '"][data-type="n9"]')
+        };
+      }
+    }
+
+    function recalc() {
+      const blocks = [{buong:0,n6:0,n7:0,n8:0,n9:0},{buong:0,n6:0,n7:0,n8:0,n9:0},{buong:0,n6:0,n7:0,n8:0,n9:0},{buong:0,n6:0,n7:0,n8:0,n9:0}];
+      const grand = { buong: 0, n6: 0, n7: 0, n8: 0, n9: 0 };
+      for (let hang = 1; hang <= 140; hang++) {
+        const b = Math.floor((hang - 1) / 35);
+        const inp = cbInputs[hang];
+        const n6 = Number(inp.n6.value) || 0;
+        const n7 = Number(inp.n7.value) || 0;
+        const n8 = Number(inp.n8.value) || 0;
+        const n9 = Number(inp.n9.value) || 0;
+        const rowSum = n6 + n7 + n8 + n9;
+        cbBuongEls[hang].innerText = rowSum;
+        blocks[b].buong += rowSum; blocks[b].n6 += n6; blocks[b].n7 += n7; blocks[b].n8 += n8; blocks[b].n9 += n9;
+        grand.buong += rowSum; grand.n6 += n6; grand.n7 += n7; grand.n8 += n8; grand.n9 += n9;
+      }
+      for (let b = 0; b < 4; b++) {
+        document.getElementById('b-' + b + '-buong').innerText = blocks[b].buong;
+        document.getElementById('b-' + b + '-n6').innerText = blocks[b].n6;
+        document.getElementById('b-' + b + '-n7').innerText = blocks[b].n7;
+        document.getElementById('b-' + b + '-n8').innerText = blocks[b].n8;
+        document.getElementById('b-' + b + '-n9').innerText = blocks[b].n9;
+      }
+      document.getElementById('grandBuong').innerText = grand.buong;
+      document.getElementById('grandN6').innerText = grand.n6;
+      document.getElementById('grandN7').innerText = grand.n7;
+      document.getElementById('grandN8').innerText = grand.n8;
+      document.getElementById('grandN9').innerText = grand.n9;
+    }
+
+    function saveData() {
+      const giamSat = document.getElementById('giamSat').value.trim();
+      const ngay = document.getElementById('ngayCat').value;
+      const loKenh = document.getElementById('loKenh').value.trim();
+      const status = document.getElementById('statusMsg');
+      if (!giamSat || !ngay || !loKenh) {
+        status.style.color = '#dc2626';
+        status.innerText = t('fillReq');
+        return;
+      }
+      const rows = [];
+      for (let hang = 1; hang <= 140; hang++) {
+        const inp = cbInputs[hang];
+        rows.push({
+          hang: hang,
+          n6: Number(inp.n6.value) || 0,
+          n7: Number(inp.n7.value) || 0,
+          n8: Number(inp.n8.value) || 0,
+          n9: Number(inp.n9.value) || 0
+        });
+      }
+      const payload = {
+        editId: editingId, giamSat: giamSat, ngay: ngay, loKenh: loKenh,
+        tong: {
+          buong: Number(document.getElementById('grandBuong').innerText),
+          n6: Number(document.getElementById('grandN6').innerText),
+          n7: Number(document.getElementById('grandN7').innerText),
+          n8: Number(document.getElementById('grandN8').innerText),
+          n9: Number(document.getElementById('grandN9').innerText)
+        },
+        rows: rows
+      };
+      const btn = document.getElementById('btnSave');
+      btn.disabled = true;
+      status.style.color = '#2563eb';
+      status.innerText = editingId ? t('updating') : t('saving');
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          status.style.color = '#059669';
+          status.innerText = '✅ ' + res.id + ' (' + res.savedRows + ')';
+          clearDraftCB();
+          if (res.isEdit) cancelEdit(false);
+          loadHistory();
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          status.style.color = '#dc2626';
+          status.innerText = '❌ ' + err.message;
+        })
+        .saveRecord(payload, currentAuth);
+    }
+
+    function resetForm() {
+      if (!confirm(t('confirmReset'))) return;
+      document.getElementById('giamSat').value = '';
+      document.getElementById('loKenh').value = '';
+      document.getElementById('ngayCat').valueAsDate = new Date();
+      for (let hang = 1; hang <= 140; hang++) {
+        cbInputs[hang].n6.value = '';
+        cbInputs[hang].n7.value = '';
+        cbInputs[hang].n8.value = '';
+        cbInputs[hang].n9.value = '';
+      }
+      document.getElementById('statusMsg').innerText = '';
+      recalc();
+    }
+    clearDraftCB();
+
+    function cancelEdit(clearMsg = true) {
+      editingId = null;
+      document.getElementById('editBanner').style.display = 'none';
+      document.getElementById('btnSave').innerText = t('btnSave');
+      if (clearMsg) {
+        document.getElementById('giamSat').value = '';
+        document.getElementById('loKenh').value = '';
+        document.getElementById('ngayCat').valueAsDate = new Date();
+        for (let hang = 1; hang <= 140; hang++) {
+          cbInputs[hang].n6.value = '';
+          cbInputs[hang].n7.value = '';
+          cbInputs[hang].n8.value = '';
+          cbInputs[hang].n9.value = '';
+        }
+        document.getElementById('statusMsg').innerText = '';
+        recalc();
+      }
+    }
+
+    function editRecord(id) {
+      if (!currentUser || currentUser.role !== 'ADMIN') { alert(t('adminOnly')); return; }
+      const record = historyData.find(item => item.id === id);
+      if (!record) return;
+      document.getElementById('giamSat').value = record.giamSat;
+      document.getElementById('ngayCat').value = record.ngay;
+      document.getElementById('loKenh').value = record.loKenh;
+      for (let hang = 1; hang <= 140; hang++) {
+        cbInputs[hang].n6.value = ''; cbInputs[hang].n7.value = '';
+        cbInputs[hang].n8.value = ''; cbInputs[hang].n9.value = '';
+      }
+      google.script.run.withSuccessHandler(function(rows) {
+        rows.forEach(r => {
+          if (!cbInputs[r.hang]) return;
+          cbInputs[r.hang].n6.value = r.n6 || '';
+          cbInputs[r.hang].n7.value = r.n7 || '';
+          cbInputs[r.hang].n8.value = r.n8 || '';
+          cbInputs[r.hang].n9.value = r.n9 || '';
+        });
+        recalc();
+        editingId = id;
+        document.getElementById('editIdLabel').innerText = id;
+        document.getElementById('editBanner').style.display = 'flex';
+        document.getElementById('btnSave').innerText = t('btnUpdate');
+        document.getElementById('statusMsg').innerText = '';
+        switchTab('form');
+      }).getDetailById(id);
+    }
+
+    function deleteRecordUI(id) {
+      if (!currentUser || currentUser.role !== 'ADMIN') { alert(t('adminOnly')); return; }
+      if (!confirm(t('confirmDel') + id + '?')) return;
+      google.script.run.withSuccessHandler(() => loadHistory()).withFailureHandler(err => alert(err.message)).deleteRecord(id, currentAuth);
+    }
+
+    function switchTab(tab) {
+      document.getElementById('tab-form').style.display = tab === 'form' ? 'block' : 'none';
+      document.getElementById('tab-history').style.display = tab === 'history' ? 'block' : 'none';
+      document.getElementById('tab-stats').style.display = tab === 'stats' ? 'block' : 'none';
+      document.querySelectorAll('#module-cb .tab-btn').forEach((btn, idx) => {
+        btn.classList.toggle('active', (tab === 'form' && idx === 0) || (tab === 'history' && idx === 1) || (tab === 'stats' && idx === 2));
+      });
+      if (tab === 'history') loadHistory();
+      if (tab === 'stats') {
+        if (historyData.length === 0) loadHistory(true);
+        else { populateStatFilters(); renderStats(); }
+      }
+    }
+
+    function loadHistory(refreshStats) {
+      document.getElementById('historyBody').innerHTML = '<tr><td colspan="11">' + t('loading') + '</td></tr>';
+      google.script.run.withSuccessHandler(function(data) {
+        historyData = data || [];
+        renderHistory();
+        populateStatFilters();
+        if (refreshStats || document.getElementById('tab-stats').style.display === 'block') renderStats();
+      }).getHistory();
+    }
+
+    function renderHistory() {
+      const q = document.getElementById('searchHistory').value.toLowerCase();
+      const filtered = historyData.filter(item =>
+        item.giamSat.toLowerCase().indexOf(q) !== -1 || item.ngay.toLowerCase().indexOf(q) !== -1 || item.loKenh.toLowerCase().indexOf(q) !== -1 || item.id.toLowerCase().indexOf(q) !== -1
+      );
+      const tbody = document.getElementById('historyBody');
+      if (filtered.length === 0) { tbody.innerHTML = '<tr><td colspan="11">' + t('noData') + '</td></tr>'; return; }
+      const isAdmin = currentUser && currentUser.role === 'ADMIN';
+      tbody.innerHTML = filtered.map(item => {
+        const adminBtns = isAdmin
+          ? '<button class="btn btn-edit" onclick="editRecord(\'' + item.id + '\')">' + t('btnEdit') + '</button><button class="btn btn-danger btn-sm" onclick="deleteRecordUI(\'' + item.id + '\')">' + t('btnDel') + '</button>'
+          : '';
+        return '<tr><td><code>' + item.id + '</code></td><td>' + item.thoiGian + '</td><td>' + item.ngay + '</td><td>' + item.giamSat + '</td><td><b>' + item.loKenh + '</b></td><td><b>' + item.tongBuong + '</b></td><td>' + item.n6 + '</td><td>' + item.n7 + '</td><td>' + item.n8 + '</td><td>' + item.n9 + '</td><td><div class="btn-group"><button class="btn btn-view" onclick="viewDetail(\'' + item.id + '\')">' + t('btnView') + '</button><button class="btn btn-pdf" onclick="viewPdf(\'' + item.id + '\')">' + t('btnPdf') + '</button>' + adminBtns + '</div></td></tr>';
+      }).join('');
+    }
+
+    function populateStatFilters() {
+      const uniq = arr => arr.filter((v, i, a) => v && a.indexOf(v) === i);
+      const months = uniq(historyData.map(d => (d.ngay || '').slice(0, 7))).sort().reverse();
+      const giamSats = uniq(historyData.map(d => d.giamSat)).sort();
+      const los = uniq(historyData.map(d => d.loKenh)).sort();
+      const fill = (id, items, label) => {
+        const el = document.getElementById(id); const oldVal = el.value;
+        el.innerHTML = '<option value="">' + label + '</option>' + items.map(v => '<option value="' + v + '">' + v + '</option>').join('');
+        if (items.indexOf(oldVal) !== -1) el.value = oldVal;
+      };
+      fill('statMonth', months, t('allMonths'));
+      fill('statGiamSat', giamSats, t('allGS'));
+      fill('statLo', los, t('allLo'));
+    }
+
+    function renderStats() {
+      const fMonth = document.getElementById('statMonth').value;
+      const fGS = document.getElementById('statGiamSat').value;
+      const fLo = document.getElementById('statLo').value;
+      const filtered = historyData.filter(d =>
+        (!fMonth || (d.ngay || '').indexOf(fMonth) === 0) && (!fGS || d.giamSat === fGS) && (!fLo || d.loKenh === fLo)
+      );
+      let sumB = 0, sum6 = 0, sum7 = 0, sum8 = 0, sum9 = 0;
+      const byMonth = {}, byGS = {}, byLo = {};
+      filtered.forEach(d => {
+        sumB += d.tongBuong; sum6 += d.n6; sum7 += d.n7; sum8 += d.n8; sum9 += d.n9;
+        const m = (d.ngay || '-').slice(0, 7);
+        byMonth[m] = (byMonth[m] || 0) + d.tongBuong;
+        byGS[d.giamSat || '-'] = (byGS[d.giamSat || '-'] || 0) + d.tongBuong;
+        byLo[d.loKenh || '-'] = (byLo[d.loKenh || '-'] || 0) + d.tongBuong;
+      });
+      document.getElementById('kpiPhieu').innerText = filtered.length.toLocaleString('vi-VN');
+      document.getElementById('kpiBuong').innerText = sumB.toLocaleString('vi-VN');
+      document.getElementById('kpiN6').innerText = sum6.toLocaleString('vi-VN');
+      document.getElementById('kpiN7').innerText = sum7.toLocaleString('vi-VN');
+      document.getElementById('kpiN8').innerText = sum8.toLocaleString('vi-VN');
+      document.getElementById('kpiN9').innerText = sum9.toLocaleString('vi-VN');
+      const warn = document.getElementById('chartWarning');
+      if (typeof Chart === 'undefined') { warn.style.display = 'block'; warn.innerText = 'Chart.js unavailable'; return; }
+      warn.style.display = 'none';
+      const draw = (key, id, type, labels, data, colors) => {
+        if (charts[key]) charts[key].destroy();
+        charts[key] = new Chart(document.getElementById(id), {
+          type: type, data: { labels: labels, datasets: [{ label: t('summaryBuong'), data: data, backgroundColor: colors, borderRadius: 5 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: type === 'doughnut', position: 'bottom' } }, scales: type === 'doughnut' ? {} : { y: { beginAtZero: true } } }
+        });
+      };
+      const mKeys = Object.keys(byMonth).sort(); draw('month', 'chartMonth', 'bar', mKeys, mKeys.map(k => byMonth[k]), '#059669');
+      const gsKeys = Object.keys(byGS).sort((a,b) => byGS[b]-byGS[a]); draw('gs', 'chartGiamSat', 'bar', gsKeys, gsKeys.map(k => byGS[k]), '#2563eb');
+      const loKeys = Object.keys(byLo).sort((a,b) => byLo[b]-byLo[a]); draw('lo', 'chartLo', 'bar', loKeys, loKeys.map(k => byLo[k]), '#d97706');
+      draw('nai', 'chartNai', 'doughnut', [t('n6'), t('n7'), t('n8'), t('n9')], [sum6,sum7,sum8,sum9], ['#059669','#0891b2','#d97706','#e11d48']);
+    }
+
+    function viewDetail(id) {
+      document.getElementById('modalTitle').innerText = id;
+      document.getElementById('detailHead').innerHTML = '<tr><th>' + t('colHang') + '</th><th>' + t('colBuong') + '</th><th>' + t('n6') + '</th><th>' + t('n7') + '</th><th>' + t('n8') + '</th><th>' + t('n9') + '</th></tr>';
+      document.getElementById('detailBody').innerHTML = '<tr><td colspan="6">' + t('loading') + '</td></tr>';
+      document.getElementById('detailModal').style.display = 'flex';
+      google.script.run.withSuccessHandler(function(rows) {
+        if (!rows || rows.length === 0) { document.getElementById('detailBody').innerHTML = '<tr><td colspan="6">' + t('noRows') + '</td></tr>'; return; }
+        document.getElementById('detailBody').innerHTML = rows.map(r => '<tr><td><b>' + r.hang + '</b></td><td><b>' + r.buong + '</b></td><td>' + r.n6 + '</td><td>' + r.n7 + '</td><td>' + r.n8 + '</td><td>' + r.n9 + '</td></tr>').join('');
+      }).getDetailById(id);
+    }
+
+    function viewPdf(id) {
+      const record = historyData.find(item => item.id === id);
+      document.getElementById('pdfModalTitle').innerText = 'PDF — ' + id;
+      document.getElementById('pdfModalMeta').innerHTML = record ? '<span><b>' + t('thId') + ':</b> ' + record.id + '</span><span><b>' + t('thGS') + ':</b> ' + record.giamSat + '</span><span><b>' + t('thDateCut') + ':</b> ' + record.ngay + '</span><span><b>' + t('thLo') + ':</b> ' + record.loKenh + '</span><span><b>' + t('thTime') + ':</b> ' + record.thoiGian + '</span>' : '';
+      let hd = '<tr>';
+      for (let b = 0; b < 4; b++) {
+        hd += '<th class="col-hang">' + t('colHang') + '</th><th>' + t('colBuong') + '</th><th>' + t('n6') + '</th><th>' + t('n7') + '</th><th>' + t('n8') + '</th><th' + (b < 3 ? ' class="block-sep"' : '') + '>' + t('n9') + '</th>';
+      }
+      document.getElementById('pdfGridHead').innerHTML = hd + '</tr>';
+      document.getElementById('pdfGridBody').innerHTML = '<tr><td colspan="24" style="padding:16px;">' + t('loading') + '</td></tr>';
+      document.getElementById('pdfBlockTotalsRow').innerHTML = '';
+      document.getElementById('pdfSummaryBox').innerHTML = '';
+      document.getElementById('pdfModal').style.display = 'flex';
+      google.script.run.withSuccessHandler(function(rows) {
+        const rowMap = {}; (rows || []).forEach(r => { rowMap[r.hang] = r; });
+        const blocks = [{buong:0,n6:0,n7:0,n8:0,n9:0},{buong:0,n6:0,n7:0,n8:0,n9:0},{buong:0,n6:0,n7:0,n8:0,n9:0},{buong:0,n6:0,n7:0,n8:0,n9:0}];
+        const grand = { buong: 0, n6: 0, n7: 0, n8: 0, n9: 0 };
+        let html = '';
+        for (let i = 1; i <= 35; i++) {
+          html += '<tr>';
+          for (let b = 0; b < 4; b++) {
+            const hang = i + b * 35; const d = rowMap[hang] || { buong: 0, n6: 0, n7: 0, n8: 0, n9: 0 }; const sepClass = b < 3 ? ' block-sep' : '';
+            blocks[b].buong += d.buong; blocks[b].n6 += d.n6; blocks[b].n7 += d.n7; blocks[b].n8 += d.n8; blocks[b].n9 += d.n9;
+            grand.buong += d.buong; grand.n6 += d.n6; grand.n7 += d.n7; grand.n8 += d.n8; grand.n9 += d.n9;
+            html += '<td class="col-hang">' + hang + '</td><td class="col-buong">' + d.buong + '</td><td class="col-val">' + (d.n6 || '') + '</td><td class="col-val">' + (d.n7 || '') + '</td><td class="col-val">' + (d.n8 || '') + '</td><td class="col-val' + sepClass + '">' + (d.n9 || '') + '</td>';
+          }
+          html += '</tr>';
+        }
+        document.getElementById('pdfGridBody').innerHTML = html;
+        let totalHtml = '';
+        for (let b = 0; b < 4; b++) {
+          totalHtml += '<td class="label-tong">' + t('total') + '</td><td>' + blocks[b].buong + '</td><td>' + blocks[b].n6 + '</td><td>' + blocks[b].n7 + '</td><td>' + blocks[b].n8 + '</td><td' + (b < 3 ? ' class="block-sep"' : '') + '>' + blocks[b].n9 + '</td>';
+        }
+        document.getElementById('pdfBlockTotalsRow').innerHTML = totalHtml;
+        document.getElementById('pdfSummaryBox').innerHTML = '<table class="summary-table"><thead><tr><th rowspan="2">' + t('summaryCB') + '</th><th>' + t('summaryBuong') + '</th><th>' + t('n6') + '</th><th>' + t('n7') + '</th><th>' + t('n8') + '</th><th>' + t('n9') + '</th></tr><tr><td class="grand-val">' + grand.buong + '</td><td class="grand-val">' + grand.n6 + '</td><td class="grand-val">' + grand.n7 + '</td><td class="grand-val">' + grand.n8 + '</td><td class="grand-val">' + grand.n9 + '</td></tr></thead></table>';
+      }).getDetailById(id);
+    }
+
+    // ======================== CHÍCH BẮP ========================
+    function showChMobileBlock(blockIdx, btn) {
+      document.getElementById('chGridTable').className = 'input-grid show-b' + blockIdx;
+      btn.parentNode.querySelectorAll('.block-tab').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function buildChGrid() {
+      let html = '';
+      for (let i = 1; i <= 35; i++) {
+        html += '<tr>';
+        for (let b = 0; b < 4; b++) {
+          const hang = i + b * 35;
+          const sepClass = b < 3 ? ' block-sep' : '';
+          html += '<td data-b="' + b + '" class="col-hang">' + hang + '</td>' +
+            '<td data-b="' + b + '" class="' + sepClass + '"><input type="number" min="0" inputmode="numeric" class="cell-input ch-input" data-hang="' + hang + '" oninput="recalcCh()"></td>';
+        }
+        html += '</tr>';
+      }
+      document.getElementById('chGridBody').innerHTML = html;
+
+      let totalHtml = '';
+      for (let b = 0; b < 4; b++) {
+        totalHtml += '<td data-b="' + b + '" class="label-tong">' + t('total') + '</td>' +
+          '<td data-b="' + b + '" id="ch-b-' + b + '-buong"' + (b < 3 ? ' class="block-sep"' : '') + '>0</td>';
+      }
+      document.getElementById('chBlockTotalsRow').innerHTML = totalHtml;
+
+      for (let hang = 1; hang <= 140; hang++) {
+        chInputs[hang] = document.querySelector('#chGridTable input[data-hang="' + hang + '"]');
+      }
+    }
+
+    function recalcCh() {
+      const blocks = [0, 0, 0, 0];
+      let grand = 0;
+      for (let hang = 1; hang <= 140; hang++) {
+        const b = Math.floor((hang - 1) / 35);
+        const val = Number(chInputs[hang].value) || 0;
+        blocks[b] += val; grand += val;
+      }
+      for (let b = 0; b < 4; b++) document.getElementById('ch-b-' + b + '-buong').innerText = blocks[b];
+      document.getElementById('chGrandBuong').innerText = grand;
+    }
+
+    function saveChData() {
+      const giamSat = document.getElementById('chGiamSat').value.trim();
+      const ngay = document.getElementById('chNgay').value;
+      const loKenh = document.getElementById('chLoKenh').value.trim();
+      const status = document.getElementById('chStatusMsg');
+      if (!giamSat || !ngay || !loKenh) { status.style.color = '#dc2626'; status.innerText = t('fillReq'); return; }
+      const rows = [];
+      for (let hang = 1; hang <= 140; hang++) {
+        rows.push({ hang: hang, buong: Number(chInputs[hang].value) || 0 });
+      }
+      const payload = { editId: chEditingId, giamSat: giamSat, ngay: ngay, loKenh: loKenh, tongBuong: Number(document.getElementById('chGrandBuong').innerText), rows: rows };
+      const btn = document.getElementById('chBtnSave');
+      btn.disabled = true;
+      status.style.color = '#2563eb';
+      status.innerText = chEditingId ? t('updating') : t('saving');
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          status.style.color = '#059669';
+          status.innerText = '✅ ' + res.id + ' (' + res.savedRows + ')';
+          if (res.isEdit) cancelChEdit(false);
+          loadChHistory();
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          status.style.color = '#dc2626';
+          status.innerText = '❌ ' + err.message;
+        })
+        .saveChichBapRecord(payload, currentAuth);
+    }
+    clearDraftCB();
+
+    function resetChForm() {
+      if (!confirm(t('confirmReset'))) return;
+      document.getElementById('chGiamSat').value = '';
+      document.getElementById('chLoKenh').value = '';
+      document.getElementById('chNgay').valueAsDate = new Date();
+      for (let hang = 1; hang <= 140; hang++) chInputs[hang].value = '';
+      document.getElementById('chStatusMsg').innerText = '';
+      recalcCh();
+    }
+
+    function cancelChEdit(clearMsg = true) {
+      chEditingId = null;
+      document.getElementById('chEditBanner').style.display = 'none';
+      document.getElementById('chBtnSave').innerText = t('btnSaveCh');
+      if (clearMsg) {
+        document.getElementById('chGiamSat').value = '';
+        document.getElementById('chLoKenh').value = '';
+        document.getElementById('chNgay').valueAsDate = new Date();
+        for (let hang = 1; hang <= 140; hang++) chInputs[hang].value = '';
+        document.getElementById('chStatusMsg').innerText = '';
+        recalcCh();
+      }
+    }
+
+    function editChRecord(id) {
+      if (!currentUser || currentUser.role !== 'ADMIN') { alert(t('adminOnly')); return; }
+      const record = chHistoryData.find(item => item.id === id);
+      if (!record) return;
+      document.getElementById('chGiamSat').value = record.giamSat;
+      document.getElementById('chNgay').value = record.ngay;
+      document.getElementById('chLoKenh').value = record.loKenh;
+      for (let hang = 1; hang <= 140; hang++) chInputs[hang].value = '';
+      google.script.run.withSuccessHandler(function(rows) {
+        rows.forEach(r => {
+          if (chInputs[r.hang]) chInputs[r.hang].value = r.buong || '';
+        });
+        recalcCh();
+        chEditingId = id;
+        document.getElementById('chEditIdLabel').innerText = id;
+        document.getElementById('chEditBanner').style.display = 'flex';
+        document.getElementById('chBtnSave').innerText = t('btnUpdate');
+        document.getElementById('chStatusMsg').innerText = '';
+        switchChTab('form');
+      }).getChichBapDetailById(id);
+    }
+clearDraftCH();
+    function deleteChRecordUI(id) {
+      if (!currentUser || currentUser.role !== 'ADMIN') { alert(t('adminOnly')); return; }
+      if (!confirm(t('confirmDel') + id + '?')) return;
+      google.script.run.withSuccessHandler(() => loadChHistory()).withFailureHandler(err => alert(err.message)).deleteChichBapRecord(id, currentAuth);
+    }
+
+    function switchChTab(tab) {
+      document.getElementById('ch-tab-form').style.display = tab === 'form' ? 'block' : 'none';
+      document.getElementById('ch-tab-history').style.display = tab === 'history' ? 'block' : 'none';
+      document.getElementById('ch-tab-stats').style.display = tab === 'stats' ? 'block' : 'none';
+      document.getElementById('chTabBtnForm').className = 'tab-btn' + (tab === 'form' ? ' active-blue' : '');
+      document.getElementById('chTabBtnHistory').className = 'tab-btn' + (tab === 'history' ? ' active-blue' : '');
+      document.getElementById('chTabBtnStats').className = 'tab-btn' + (tab === 'stats' ? ' active-blue' : '');
+      if (tab === 'history') loadChHistory();
+      if (tab === 'stats') {
+        if (chHistoryData.length === 0) loadChHistory(true);
+        else { populateChStatFilters(); renderChStats(); }
+      }
+    }
+
+    function loadChHistory(refreshStats) {
+      document.getElementById('chHistoryBody').innerHTML = '<tr><td colspan="7">' + t('loading') + '</td></tr>';
+      google.script.run.withSuccessHandler(function(data) {
+        chHistoryData = data || [];
+        renderChHistory();
+        populateChStatFilters();
+        if (refreshStats || document.getElementById('ch-tab-stats').style.display === 'block') renderChStats();
+      }).getChichBapHistory();
+    }
+
+    function renderChHistory() {
+      const q = document.getElementById('chSearchHistory').value.toLowerCase();
+      const filtered = chHistoryData.filter(item =>
+        item.giamSat.toLowerCase().indexOf(q) !== -1 || item.ngay.toLowerCase().indexOf(q) !== -1 || item.loKenh.toLowerCase().indexOf(q) !== -1 || item.id.toLowerCase().indexOf(q) !== -1
+      );
+      const tbody = document.getElementById('chHistoryBody');
+      if (filtered.length === 0) { tbody.innerHTML = '<tr><td colspan="7">' + t('noData') + '</td></tr>'; return; }
+      const isAdmin = currentUser && currentUser.role === 'ADMIN';
+      tbody.innerHTML = filtered.map(item => {
+        const adminBtns = isAdmin
+          ? '<button class="btn btn-edit" onclick="editChRecord(\'' + item.id + '\')">' + t('btnEdit') + '</button><button class="btn btn-danger btn-sm" onclick="deleteChRecordUI(\'' + item.id + '\')">' + t('btnDel') + '</button>'
+          : '';
+        return '<tr><td><code>' + item.id + '</code></td><td>' + item.thoiGian + '</td><td>' + item.ngay + '</td><td>' + item.giamSat + '</td><td><b>' + item.loKenh + '</b></td><td><b>' + item.tongBuong + '</b></td><td><div class="btn-group"><button class="btn btn-view" onclick="viewChDetail(\'' + item.id + '\')">' + t('btnView') + '</button><button class="btn btn-pdf" onclick="viewChPdf(\'' + item.id + '\')">' + t('btnPdf') + '</button>' + adminBtns + '</div></td></tr>';
+      }).join('');
+    }
+
+    function populateChStatFilters() {
+      const uniq = arr => arr.filter((v, i, a) => v && a.indexOf(v) === i);
+      const months = uniq(chHistoryData.map(d => (d.ngay || '').slice(0, 7))).sort().reverse();
+      const giamSats = uniq(chHistoryData.map(d => d.giamSat)).sort();
+      const los = uniq(chHistoryData.map(d => d.loKenh)).sort();
+      const fill = (id, items, label) => {
+        const el = document.getElementById(id); const oldVal = el.value;
+        el.innerHTML = '<option value="">' + label + '</option>' + items.map(v => '<option value="' + v + '">' + v + '</option>').join('');
+        if (items.indexOf(oldVal) !== -1) el.value = oldVal;
+      };
+      fill('chStatMonth', months, t('allMonths'));
+      fill('chStatGiamSat', giamSats, t('allGS'));
+      fill('chStatLo', los, t('allLo'));
+    }
+
+    function renderChStats() {
+      const fMonth = document.getElementById('chStatMonth').value;
+      const fGS = document.getElementById('chStatGiamSat').value;
+      const fLo = document.getElementById('chStatLo').value;
+      const filtered = chHistoryData.filter(d =>
+        (!fMonth || (d.ngay || '').indexOf(fMonth) === 0) && (!fGS || d.giamSat === fGS) && (!fLo || d.loKenh === fLo)
+      );
+      let sumB = 0; const byMonth = {}, byGS = {}, byLo = {};
+      filtered.forEach(d => {
+        sumB += d.tongBuong;
+        const m = (d.ngay || '-').slice(0, 7);
+        byMonth[m] = (byMonth[m] || 0) + d.tongBuong;
+        byGS[d.giamSat || '-'] = (byGS[d.giamSat || '-'] || 0) + d.tongBuong;
+        byLo[d.loKenh || '-'] = (byLo[d.loKenh || '-'] || 0) + d.tongBuong;
+      });
+      document.getElementById('chKpiPhieu').innerText = filtered.length.toLocaleString('vi-VN');
+      document.getElementById('chKpiBuong').innerText = sumB.toLocaleString('vi-VN');
+      if (typeof Chart === 'undefined') return;
+      const draw = (key, id, labels, data, color) => {
+        if (charts[key]) charts[key].destroy();
+        charts[key] = new Chart(document.getElementById(id), {
+          type: 'bar', data: { labels: labels, datasets: [{ label: t('summaryBuong'), data: data, backgroundColor: color, borderRadius: 5 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+        });
+      };
+      const mKeys = Object.keys(byMonth).sort(); draw('chMonth', 'chChartMonth', mKeys, mKeys.map(k => byMonth[k]), '#2563eb');
+      const gsKeys = Object.keys(byGS).sort((a,b) => byGS[b]-byGS[a]); draw('chGs', 'chChartGiamSat', gsKeys, gsKeys.map(k => byGS[k]), '#059669');
+      const loKeys = Object.keys(byLo).sort((a,b) => byLo[b]-byLo[a]); draw('chLo', 'chChartLo', loKeys, loKeys.map(k => byLo[k]), '#d97706');
+    }
+
+    function viewChDetail(id) {
+      document.getElementById('modalTitle').innerText = id;
+      document.getElementById('detailHead').innerHTML = '<tr><th>' + t('colHang') + '</th><th>' + t('colBuong') + '</th></tr>';
+      document.getElementById('detailBody').innerHTML = '<tr><td colspan="2">' + t('loading') + '</td></tr>';
+      document.getElementById('detailModal').style.display = 'flex';
+      google.script.run.withSuccessHandler(function(rows) {
+        if (!rows || rows.length === 0) { document.getElementById('detailBody').innerHTML = '<tr><td colspan="2">' + t('noRows') + '</td></tr>'; return; }
+        document.getElementById('detailBody').innerHTML = rows.map(r => '<tr><td><b>' + r.hang + '</b></td><td><b>' + r.buong + '</b></td></tr>').join('');
+      }).getChichBapDetailById(id);
+    }
+
+    function viewChPdf(id) {
+      const record = chHistoryData.find(item => item.id === id);
+      document.getElementById('pdfModalTitle').innerText = 'PDF — ' + id;
+      document.getElementById('pdfModalMeta').innerHTML = record ? '<span><b>' + t('thId') + ':</b> ' + record.id + '</span><span><b>' + t('thGS') + ':</b> ' + record.giamSat + '</span><span><b>' + t('thDateInj') + ':</b> ' + record.ngay + '</span><span><b>' + t('thLo') + ':</b> ' + record.loKenh + '</span><span><b>' + t('thTime') + ':</b> ' + record.thoiGian + '</span>' : '';
+      let hd = '<tr>';
+      for (let b = 0; b < 4; b++) hd += '<th class="col-hang">' + t('colHang') + '</th><th' + (b < 3 ? ' class="block-sep"' : '') + '>' + t('colBuong') + '</th>';
+      document.getElementById('pdfGridHead').innerHTML = hd + '</tr>';
+      document.getElementById('pdfGridBody').innerHTML = '<tr><td colspan="8" style="padding:16px;">' + t('loading') + '</td></tr>';
+      document.getElementById('pdfBlockTotalsRow').innerHTML = '';
+      document.getElementById('pdfSummaryBox').innerHTML = '';
+      document.getElementById('pdfModal').style.display = 'flex';
+      google.script.run.withSuccessHandler(function(rows) {
+        const rowMap = {}; (rows || []).forEach(r => { rowMap[r.hang] = r.buong; });
+        const blocks = [0, 0, 0, 0]; let grand = 0; let html = '';
+        for (let i = 1; i <= 35; i++) {
+          html += '<tr>';
+          for (let b = 0; b < 4; b++) {
+            const hang = i + b * 35; const val = rowMap[hang] || 0; const sepClass = b < 3 ? ' block-sep' : '';
+            blocks[b] += val; grand += val;
+            html += '<td class="col-hang">' + hang + '</td><td class="col-val' + sepClass + '">' + (val || '') + '</td>';
+          }
+          html += '</tr>';
+        }
+        document.getElementById('pdfGridBody').innerHTML = html;
+        let totalHtml = '';
+        for (let b = 0; b < 4; b++) totalHtml += '<td class="label-tong">' + t('total') + '</td><td' + (b < 3 ? ' class="block-sep"' : '') + '>' + blocks[b] + '</td>';
+        document.getElementById('pdfBlockTotalsRow').innerHTML = totalHtml;
+        document.getElementById('pdfSummaryBox').innerHTML = '<table class="summary-table"><thead><tr><th>' + t('summaryCH') + '</th></tr><tr><td class="grand-val">' + grand + '</td></tr></thead></table>';
+      }).getChichBapDetailById(id);
+    }
+
+    function printPdfView() {
+      const content = document.getElementById('pdfPrintArea').innerHTML;
+      const win = window.open('', '_blank', 'width=1200,height=800');
+      win.document.write('<!DOCTYPE html><html lang="' + currentLang + '"><head><meta charset="UTF-8"><title>PDF</title><style>@page{size:A4 landscape;margin:8mm;}*{box-sizing:border-box;font-family:Arial,"Noto Sans Lao",sans-serif;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}body{margin:0;color:#111;}.modal-meta{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:8px;font-size:11px;padding:6px 8px;border:1px solid #333;background:#f8f9fa;}table.input-grid{border-collapse:collapse;width:100%;font-size:10px;text-align:center;}table.input-grid th,table.input-grid td{border:1px solid #333;padding:2px 2px;}table.input-grid thead th{background:#d9d9d9;font-weight:bold;}table.input-grid th.col-hang,table.input-grid td.col-hang{color:#0000ff;font-weight:bold;}table.input-grid td.col-buong{background:#d9d9d9;font-weight:bold;}table.input-grid tr.block-total td{background:#d9d9d9;font-weight:bold;color:#ff0000;}table.input-grid tr.block-total td.label-tong{color:#0000ff;}.block-sep{border-right:2px solid #000!important;}.summary-box{margin-top:8px;}table.summary-table{border-collapse:collapse;font-size:12px;text-align:center;}table.summary-table th,table.summary-table td{border:1.5px solid #333;padding:6px 12px;font-weight:bold;}table.summary-table th{background:#e9ecef;}</style></head><body>' + content + '</body></html>');
+      win.document.close();
+      win.focus();
+      setTimeout(() => win.print(), 300);
+    }
+
+    function closeModal() { document.getElementById('detailModal').style.display = 'none'; }
+    function closePdfModal() { document.getElementById('pdfModal').style.display = 'none'; }
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</body>
+</html>
