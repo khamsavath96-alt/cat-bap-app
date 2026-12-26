@@ -966,17 +966,19 @@
       google.script.run
         .withSuccessHandler(function(res) {
           btn.disabled = false;
-          if (!res || !res.ok) {
+                   const isOk = res && (res.ok === true || res.success === true || res.status === 'ok' || res.role || res.username);
+          if (!isOk) {
             st.className = 'status-msg status-err';
-            st.textContent = (res && res.error) ? res.error : 'Sai tài khoản hoặc mã PIN.';
+            st.textContent = (res && (res.error || res.message)) ? (res.error || res.message) : 'Sai tài khoản hoặc mã PIN.';
             return;
           }
+
           if (document.getElementById('rememberMe').checked) {
             localStorage.setItem('cb_saved_login', JSON.stringify({ u, p }));
           } else {
             localStorage.removeItem('cb_saved_login');
           }
-          currentUser = res.user || res;
+          currentUser = res.user || res.data || res;
           const role = String(currentUser.role || 'STAFF').toUpperCase();
           currentUser.role = role;
           document.getElementById('uiUserName').textContent = currentUser.hoTen || currentUser.username || u;
