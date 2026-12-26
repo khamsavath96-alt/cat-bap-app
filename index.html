@@ -492,7 +492,9 @@
       </div>
     </div>
   </div>
-// === KẾT NỐI GITHUB PAGES VỚI GOOGLE APPS SCRIPT ===
+
+  <script>
+    // === KẾT NỐI GITHUB PAGES VỚI GOOGLE APPS SCRIPT ===
 const API_URL = 'https://script.google.com/macros/s/AKfycbw_qE-9_pnvmtD3cMs2ERXT2pHoWdIAVw6jOrz2wQpQ68Jy9o5mkZd0QxxKEmic2cfPag/exec';
 
 if (typeof google === 'undefined' || !google.script || !google.script.run) {
@@ -531,7 +533,6 @@ if (typeof google === 'undefined' || !google.script || !google.script.run) {
   window.google = { script: { run: createGasProxy(null, null) } };
 }
 
-  <script>
     const LOGO_HTML = '<svg class="logo-bap" viewBox="0 0 120 60" xmlns="http://www.w3.org/2000/svg">' +
       '<path d="M10,22 C16,18 22,22 28,20 C34,18 36,24 40,26 L40,42 C34,44 30,40 24,42 C18,44 12,40 10,36 Z" fill="#9c6634" stroke="#5c3a1d" stroke-width="2"/>' +
       '<ellipse cx="10" cy="29" rx="4" ry="7" fill="#e8c3a2" stroke="#5c3a1d" stroke-width="1.5"/>' +
